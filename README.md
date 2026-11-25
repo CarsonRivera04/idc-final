@@ -39,3 +39,8 @@ python src/graph/build_graph.py
 python src/graph/map_match.py
 ```
 Translates a raw Strava GPS polyline into street-network node sequences (original_snapped_nodes for Baseline 1 evaluation and waypoints for Dijkstra routing) on the projected Manhattan graph (EPSG:2263), automatically detecting closed loops under 500 feet and splitting them into three routing legs.
+### 6. Create routes of 5 baselines and our approach 
+**Note:** Currently, polyline is hardcoded in the main function 
+```bash
+python src/routing/routing.py
+```
