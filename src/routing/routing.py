@@ -107,18 +107,20 @@ def extract_route_edges(
     if "geometry" not in columns:
         columns.append("geometry")
 
-    # Constructing from records retains edge attributes and handles empty routes.
-    result = gpd.GeoDataFrame(
+    # Empty paths need an explicit geometry column before a CRS can be assigned.
+    if not records:
+        return gpd.GeoDataFrame(
+            {column: gpd.GeoSeries([], crs=graph.graph.get("crs", "EPSG:2263"))
+             if column == "geometry" else [] for column in columns},
+            geometry="geometry",
+            crs=graph.graph.get("crs", "EPSG:2263"),
+        )
+
+    return gpd.GeoDataFrame(
         records,
-        geometry="geometry" if records and "geometry" in records[0] else None,
+        geometry="geometry" if "geometry" in records[0] else None,
         crs=graph.graph.get("crs", "EPSG:2263"),
     )
-
-    # creates an empty dataframe to keep downstream code expecting 
-    # geodataframe valid 
-    if result.empty:
-        result = gpd.GeoDataFrame(columns=columns, geometry="geometry", crs=graph.graph.get("crs", "EPSG:2263"))
-    return result
 
 class DijkstraRouter: 
     """Load the projected street graph and route all six evaluation models."""
@@ -194,7 +196,10 @@ class DijkstraRouter:
         # start and end point of route would be 2 waypoints 
         # a loop would have 4 for the 3 legs 
         if len(waypoints) < 2:
-            raise ValueError("At least two waypoints are required.")
+            raise ValueError(
+                "At least two distinct graph waypoints are required; "
+                "the polyline may be outside the loaded graph coverage."
+            )
 
         # use passed in weights or defaults as fallback to 
         # compute edge weights 
@@ -239,6 +244,11 @@ class DijkstraRouter:
     ) -> dict[str, dict[str, Any]]:
         """Snap a Strava polyline, then route all models through its waypoints."""
         snapped = snap_strava_to_graph(self.G, encoded_polyline)
+        if len(set(snapped["waypoints"])) < 2:
+            raise ValueError(
+                "The polyline snapped to fewer than two distinct graph nodes. "
+                "It may be outside the loaded graph coverage or too short to route."
+            )
         return self.route_from_waypoints(
             snapped["waypoints"],
             original_snapped_nodes=snapped["original_snapped_nodes"],
@@ -249,6 +259,8 @@ class DijkstraRouter:
 if __name__ == "__main__":
     router = DijkstraRouter()
     routes = router.route_from_polyline("o|ywFbykbMwRsMiE`MiGuEtD{KeOcL", lam=1.5)
+    # routes = router.route_from_polyline("ws{wFn~kbMuV{PgCpHoJaHxBcHwByA}F`RiWgQ", lam=1.5)
+    # routes = router.route_from_polyline("s}r~FbmavOoQPNl]}LDYaN", lam=1.5)
     for _, _, _, edge in router.G.edges(keys=True, data=True):
         for attribute in ("length", "C_score", "T_score", "Q_score"):
             assert isinstance(edge[attribute], float)
