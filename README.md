@@ -39,3 +39,5 @@ python src/graph/build_graph.py
 ```bash
 python src/routing/routing.py
 ```
+**Outputs:**
+- `test_routes.geojson` which you can drag and drop onto geojson.io. *Note:* this is temporary and will be removed later
