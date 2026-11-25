@@ -21,9 +21,9 @@ def decode_and_project_polyline(encoded_str: str) -> gpd.GeoSeries:
 def snap_strava_to_graph(G_proj, encoded_str: str):
   """Snap a Strava polyline to a graph and derive scoring path and route waypoints.
 
-  The original path is reconstructed from shortest paths between consecutive
-  snapped GPS points. Runs that start and end within 500 feet are treated as
-  loops and split into three routing legs.
+  Translates a raw Strava GPS polyline into street-network node sequences 
+  (original_snapped_nodes for Baseline 1 evaluation and waypoints for Dijkstra routing) on the projected Manhattan graph (EPSG:2263), 
+  automatically detecting closed loops under 500 feet and splitting them into three routing legs.
   """
   pts_2263 = decode_and_project_polyline(encoded_str)
   if pts_2263.empty:
