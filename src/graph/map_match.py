@@ -67,15 +67,3 @@ def snap_strava_to_graph(G_proj, encoded_str: str):
     "waypoints": waypoints,
     "is_loop": is_loop,
   }
-
-
-if __name__ == "__main__":
-  G_proj = ox.load_graphml("data/graph/manhattan_walk_2263.graphml")
-
-  # Example sample polyline in Lower Manhattan.
-  sample_poly = "o|ywFbykbMwRsMiE`MiGuEtD{KeOcL"
-  result = snap_strava_to_graph(G_proj, sample_poly)
-
-  print("Is loop:", result["is_loop"])
-  print("Waypoints:", result["waypoints"])
-  print("Snapped original node count:", len(result["original_snapped_nodes"]))

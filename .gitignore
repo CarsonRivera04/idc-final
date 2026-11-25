@@ -2,3 +2,5 @@ venv/
 cache/
 data/graph/
 __pycache__/
+test_routes.geojson
+.DS_Store
