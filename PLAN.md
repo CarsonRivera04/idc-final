@@ -62,7 +62,7 @@ Instead of relying on external routing APIs (Google/Mapbox) to generate a few gu
 
 | Window | Milestone | Key Deliverables |
 | :--- | :--- | :--- |
-| **Nov 18 – Nov 20**<br>*(Days 1–3)* | **Data & Graph Ready** | • **Noah:** Cleaned NYC Open Data CSVs/Parquets in `EPSG:2263`.<br>• **Carson:** Cached Manhattan `OSMnx` walk graph + Strava polyline snapper.<br>• **Luis:** GitHub repo initialized + 150–200 Manhattan test routes collected. |
-| **Nov 21 – Nov 24**<br>*(Days 4–7)* | **Core Engine & EDA** | • **Noah:** Scored Manhattan graph exported with $C(e), T(e), Q(e)$ edge weights + EDA charts.<br>• **Carson:** Dijkstra router working across all 5 route modes (Ours + Baselines/Ablations).<br>• **Luis:** Evaluation metric suite tested on sample routes. |
+| **Nov 18 – Nov 20**<br>*(Days 1–3)* | **Data & Graph Ready** | • **Noah:** Cleaned NYC Open Data CSVs/Parquets in `EPSG:2263`.<br>• ~~**Carson:** Cached Manhattan `OSMnx` walk graph + Strava polyline snapper.<br>•~~ **Luis:** GitHub repo initialized + 150–200 Manhattan test routes collected. |
+| **Nov 21 – Nov 24**<br>*(Days 4–7)* | **Core Engine & EDA** | • **Noah:** Scored Manhattan graph exported with $C(e), T(e), Q(e)$ edge weights + EDA charts.<br>• ~~**Carson:** Dijkstra router working across all 5 route modes (Ours + Baselines/Ablations).<br>•~~ **Luis:** Evaluation metric suite tested on sample routes. |
 | **Nov 25 – Nov 27**<br>*(Days 8–10)* | **Experiments & Dashboard** | • **Luis:** Full benchmark table, ablation comparison, and $\lambda$ sensitivity curve completed.<br>• **Carson:** Streamlit + Folium interactive app running and deployed.<br>• **Noah:** Edge-case validation (bridges, Central Park paths) and dataset summary stats. |
 | **Nov 28 – Nov 30**<br>*(Days 11–13)* | **Slides & Rehearsal** | • **All:** Complete 8-slide presentation (1 min/slide pacing), capture high-res dashboard visuals for Slide 6, rehearse 8-minute talk + Q&A, and submit slides 2 days early. |
