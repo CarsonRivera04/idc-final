@@ -22,6 +22,8 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+from src.scoring.score_edges import near_network
+
 CLEAN_DIR = PROJECT_ROOT / "data" / "clean"
 SCORED_PATH = PROJECT_ROOT / "data" / "graph" / "processed" / "scored_edges_2263.parquet"
 FIGURE_DIR = PROJECT_ROOT / "reports" / "figures"
@@ -189,32 +191,24 @@ def plot_strava(exposure: dict) -> None:
     save(fig, "strava_crash_exposure.png")
 
 
-def near_network(
-    points: gpd.GeoDataFrame, streets: gpd.GeoDataFrame, radius: float = 150.0
-) -> np.ndarray:
-    """Mask of points close enough to a street to count toward its score."""
-    point_idx, _ = streets.sindex.query(points.geometry, predicate="dwithin", distance=radius)
-    mask = np.zeros(len(points), dtype=bool)
-    mask[point_idx] = True
-    return mask
-
-
 def dataset_summary(streets: gpd.GeoDataFrame) -> dict:
     crime = gpd.read_parquet(CLEAN_DIR / "crime_points.parquet")
     crashes = gpd.read_parquet(CLEAN_DIR / "crash_points.parquet")
     # The download bbox reaches other boroughs; report only what is on the network.
     crime_used = crime[near_network(crime, streets)]
     crashes_used = crashes[near_network(crashes, streets)]
+    restrooms = gpd.read_parquet(CLEAN_DIR / "restrooms.parquet")
     return {
         "downloaded_rows_in_bbox": {
             "crime": len(crime),
             "crashes": len(crashes),
             "parks": len(gpd.read_parquet(CLEAN_DIR / "parks.parquet")),
-            "restrooms": len(gpd.read_parquet(CLEAN_DIR / "restrooms.parquet")),
+            "restrooms": len(restrooms),
         },
         "within_150ft_of_manhattan_network": {
             "crime": len(crime_used),
             "crashes": len(crashes_used),
+            "restrooms": int(near_network(restrooms, streets).sum()),
             "pedestrians_injured": int(crashes_used["injured"].sum()),
             "pedestrians_killed": int(crashes_used["killed"].sum()),
         },
