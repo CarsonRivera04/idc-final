@@ -13,9 +13,6 @@ G_epsg_4326 = ox.graph_from_place(
 # project graph to EPSG:2263 (US Survey Feet) for accurate distance buffering 
 G_epsg_2263 = ox.project_graph(G_epsg_4326, to_crs="EPSG:2263")
 
-# Keep the projected graph for map matching and route generation.
-ox.save_graphml(G_epsg_2263, filepath="data/graph/osmnx/manhattan_walk_2263.graphml")
-
 # convert graph to node and edge GeoPandas GeoDataFrames 
 nodes, edges = ox.graph_to_gdfs(G_epsg_2263)
 
