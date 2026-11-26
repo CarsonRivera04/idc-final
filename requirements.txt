@@ -5,3 +5,6 @@ polyline
 shapely 
 pyarrow
 scipy
+streamlit 
+folium 
+streamlit-folium
