@@ -5,3 +5,7 @@ polyline
 shapely 
 pyarrow
 scipy
+pandas
+requests
+matplotlib
+pytest
