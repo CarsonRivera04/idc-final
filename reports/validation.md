@@ -9,7 +9,7 @@ All pass: index matches the unscored edges (110,102 rows), no NaN, all scores in
 
 | Area | Edges | Mean C | Mean T | Mean Q |
 | :--- | ---: | ---: | ---: | ---: |
-| Whole network | 110,102 | 0.215 | 0.161 | 0.333 |
+| Whole network | 110,102 | 0.215 | 0.161 | 0.335 |
 | Central Park | 4,344 | 0.034 | 0.016 | 0.000 |
 | Bridge-tagged | 942 | 0.083 | 0.078 | 0.229 |
 | Roosevelt Island | 1,750 | 0.093 | 0.167 | 0.510 |

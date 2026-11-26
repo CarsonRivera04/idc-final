@@ -9,7 +9,7 @@
 | Crime | NYPD Complaint Data, 2024–2025 | 64,087 street-relevant complaints |
 | Traffic | Motor Vehicle Collisions, 2024–2025 | 3,494 pedestrian crashes (3,589 injured, 49 killed) |
 | Parks | Parks Properties | 396 park properties |
-| Restrooms | Public Restrooms (operational) | 421 in the map area |
+| Restrooms | Public Restrooms (operational) | 225 within 150 ft of the network |
 
 **Pipeline:** download → filter → project to EPSG:2263 (feet) → 150 ft buffer per segment → normalize to [0, 1]
 
@@ -29,7 +29,7 @@
 
 - Only **36%** of the top-10% crime segments are also top-10% pedestrian-crash segments
 - Crime and crash scores are moderately correlated (r = 0.47)
-- Park and restroom access is nearly unrelated to either (r = 0.04 crime, 0.13 crash)
+- Park and restroom access is nearly unrelated to either (r = 0.05 crime, 0.14 crash)
 
 **Say (about 1 minute):** The two kinds of hotspot overlap more than chance, especially in Midtown, but most high-crime segments are not high-crash segments. Distance to parks tells us almost nothing about either. A router that optimizes one layer would miss the others, which is why we combine three.
 
