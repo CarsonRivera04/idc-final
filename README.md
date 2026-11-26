@@ -41,3 +41,7 @@ python src/routing/routing.py
 ```
 **Outputs:**
 - `test_routes.geojson` which you can import into [geojson](https://geojson.io/). *Note:* this is temporary and will be removed later
+### 6. Run Streamlit app locally 
+```bash
+streamlit run app.py 
+```
