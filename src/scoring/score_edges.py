@@ -50,6 +50,16 @@ def amenity_penalty(
     return 1.0 - np.exp(-nearest / scale)
 
 
+def near_network(
+    points: gpd.GeoDataFrame, streets: gpd.GeoDataFrame, radius: float = BUFFER_FT
+) -> np.ndarray:
+    """Mask of points within `radius` of any street."""
+    point_idx, _ = streets.sindex.query(points.geometry, predicate="dwithin", distance=radius)
+    mask = np.zeros(len(points), dtype=bool)
+    mask[point_idx] = True
+    return mask
+
+
 def score_edges(
     edges: gpd.GeoDataFrame,
     crime: gpd.GeoDataFrame,
@@ -58,6 +68,8 @@ def score_edges(
     restrooms: gpd.GeoDataFrame,
 ) -> gpd.GeoDataFrame:
     """Return a copy of `edges` with C_score, T_score and Q_score columns."""
+    # Restrooms are downloaded by bbox; drop those in other boroughs, e.g. across a river.
+    restrooms = restrooms[near_network(restrooms, edges)]
     amenities = gpd.GeoSeries(
         pd.concat([parks.geometry, restrooms.geometry], ignore_index=True), crs=edges.crs
     )

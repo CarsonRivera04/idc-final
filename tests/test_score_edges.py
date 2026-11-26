@@ -48,3 +48,12 @@ def test_score_edges_contract():
     for col in ("C_score", "T_score", "Q_score"):
         assert out[col].dtype == "float64" and out[col].between(0, 1).all()
     assert out.C_score.iloc[1] == 0.0
+
+
+def test_restrooms_off_the_network_do_not_count():
+    e = edges(LineString([(0, 0), (100, 0)]))
+    p = points([(50, 0)], [1])
+    parks = gpd.GeoDataFrame(geometry=[Point(50, 5000)], crs=CRS)
+    across_the_river = points([(50, 400)], [1])
+    out = se.score_edges(e, p, p, parks, across_the_river)
+    assert out.Q_score.iloc[0] == pytest.approx(1 - np.exp(-5000 / 656.168))
