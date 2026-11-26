@@ -65,6 +65,20 @@ def unique_streets(edges: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     return edges[~keys.duplicated()]
 
 
+def in_coverage(encoded: str, nodes: gpd.GeoDataFrame, max_ft: float = 500.0) -> bool:
+    """True if every polyline point lies within `max_ft` of a graph node.
+
+    The snapper accepts any coordinate, so off-map routes must be filtered here.
+    """
+    from src.graph.map_match import decode_and_project_polyline
+
+    points = decode_and_project_polyline(encoded)
+    if points.empty:
+        return False
+    _, distances = nodes.sindex.nearest(points, return_all=False, return_distance=True)
+    return bool(distances.max() <= max_ft)
+
+
 def save(fig, name: str) -> None:
     fig.savefig(FIGURE_DIR / name, dpi=300, bbox_inches="tight")
     plt.close(fig)
@@ -134,6 +148,10 @@ def strava_exposure(polylines: list[str]) -> dict:
     route_length = hot_length = 0.0
     used = skipped = 0
     for polyline_text in polylines:
+        if not in_coverage(polyline_text, router.nodes_gdf):
+            print("Skipped a route: it leaves the street network.")
+            skipped += 1
+            continue
         try:
             nodes = snap_strava_to_graph(router.G, polyline_text)["original_snapped_nodes"]
             route = extract_route_edges(router.G, nodes, "length")
