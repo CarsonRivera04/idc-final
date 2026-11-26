@@ -36,6 +36,7 @@ python src/graph/build_graph.py
 - data/graph/manhattan_nodes_2263.parquet: Spatial table of all Manhattan intersections paired with the scored edges file in router.py to rebuild the weighted routing graph. 
 ### 5. Create routes of 5 baselines and our approach 
 **Note:** Currently, polyline is hardcoded in the main function 
+**Note:** Running this file on its own will be removed when streamlit app is complete 
 ```bash
 python src/routing/routing.py
 ```
