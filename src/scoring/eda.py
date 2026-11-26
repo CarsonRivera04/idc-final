@@ -189,19 +189,36 @@ def plot_strava(exposure: dict) -> None:
     save(fig, "strava_crash_exposure.png")
 
 
-def dataset_summary() -> dict:
+def near_network(
+    points: gpd.GeoDataFrame, streets: gpd.GeoDataFrame, radius: float = 150.0
+) -> np.ndarray:
+    """Mask of points close enough to a street to count toward its score."""
+    point_idx, _ = streets.sindex.query(points.geometry, predicate="dwithin", distance=radius)
+    mask = np.zeros(len(points), dtype=bool)
+    mask[point_idx] = True
+    return mask
+
+
+def dataset_summary(streets: gpd.GeoDataFrame) -> dict:
     crime = gpd.read_parquet(CLEAN_DIR / "crime_points.parquet")
     crashes = gpd.read_parquet(CLEAN_DIR / "crash_points.parquet")
+    # The download bbox reaches other boroughs; report only what is on the network.
+    crime_used = crime[near_network(crime, streets)]
+    crashes_used = crashes[near_network(crashes, streets)]
     return {
-        "rows": {
+        "downloaded_rows_in_bbox": {
             "crime": len(crime),
             "crashes": len(crashes),
             "parks": len(gpd.read_parquet(CLEAN_DIR / "parks.parquet")),
             "restrooms": len(gpd.read_parquet(CLEAN_DIR / "restrooms.parquet")),
         },
-        "offense_mix": crime["offense"].value_counts().to_dict(),
-        "pedestrians_injured": int(crashes["injured"].sum()),
-        "pedestrians_killed": int(crashes["killed"].sum()),
+        "within_150ft_of_manhattan_network": {
+            "crime": len(crime_used),
+            "crashes": len(crashes_used),
+            "pedestrians_injured": int(crashes_used["injured"].sum()),
+            "pedestrians_killed": int(crashes_used["killed"].sum()),
+        },
+        "offense_mix": crime_used["offense"].value_counts().to_dict(),
     }
 
 
@@ -223,7 +240,7 @@ def main() -> None:
     plot_distributions(streets)
     plot_strava(exposure)
 
-    stats = dataset_summary() | {
+    stats = dataset_summary(streets) | {
         "directed_edges": len(edges),
         "unique_streets": len(streets),
         "crime_crash_top_decile_jaccard": top_decile_overlap(streets["C_score"], streets["T_score"]),

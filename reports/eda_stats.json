@@ -1,25 +1,29 @@
 {
-  "rows": {
+  "downloaded_rows_in_bbox": {
     "crime": 128202,
     "crashes": 6821,
     "parks": 396,
     "restrooms": 421
   },
-  "offense_mix": {
-    "PETIT LARCENY": 28881,
-    "ASSAULT 3 & RELATED OFFENSES": 24759,
-    "HARRASSMENT 2": 23270,
-    "GRAND LARCENY": 21553,
-    "FELONY ASSAULT": 11210,
-    "ROBBERY": 8757,
-    "DANGEROUS WEAPONS": 6787,
-    "SEX CRIMES": 2572,
-    "MURDER & NON-NEGL. MANSLAUGHTER": 189,
-    "RAPE": 181,
-    "KIDNAPPING & RELATED OFFENSES": 43
+  "within_150ft_of_manhattan_network": {
+    "crime": 64087,
+    "crashes": 3494,
+    "pedestrians_injured": 3589,
+    "pedestrians_killed": 49
   },
-  "pedestrians_injured": 6994,
-  "pedestrians_killed": 89,
+  "offense_mix": {
+    "PETIT LARCENY": 13719,
+    "ASSAULT 3 & RELATED OFFENSES": 12962,
+    "GRAND LARCENY": 12239,
+    "HARRASSMENT 2": 11200,
+    "FELONY ASSAULT": 5185,
+    "ROBBERY": 3989,
+    "DANGEROUS WEAPONS": 3082,
+    "SEX CRIMES": 1524,
+    "RAPE": 93,
+    "MURDER & NON-NEGL. MANSLAUGHTER": 76,
+    "KIDNAPPING & RELATED OFFENSES": 18
+  },
   "directed_edges": 110102,
   "unique_streets": 55040,
   "crime_crash_top_decile_jaccard": 0.21999335032694226,

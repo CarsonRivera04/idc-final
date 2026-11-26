@@ -1,9 +1,9 @@
 import geopandas as gpd
 import numpy as np
 import polyline
-from shapely.geometry import Point
+from shapely.geometry import LineString, Point
 
-from src.scoring.eda import in_coverage, top_decile_overlap
+from src.scoring.eda import in_coverage, near_network, top_decile_overlap
 
 
 def test_top_decile_overlap():
@@ -21,3 +21,9 @@ def test_in_coverage_rejects_points_far_from_the_graph():
     leaves = polyline.encode([(40.75, -73.98), (41.88, -87.63)])
     assert in_coverage(inside, nodes)
     assert not in_coverage(leaves, nodes)
+
+
+def test_near_network_keeps_only_points_within_radius():
+    streets = gpd.GeoDataFrame(geometry=[LineString([(0, 0), (100, 0)])], crs="EPSG:2263")
+    points = gpd.GeoDataFrame(geometry=[Point(50, 150), Point(50, 151)], crs="EPSG:2263")
+    assert near_network(points, streets).tolist() == [True, False]
