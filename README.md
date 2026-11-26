@@ -1,6 +1,7 @@
 # Right-of-Way
 ## Getting Started
 ### 1. Create a Virtual Environment
+**Note:** Use Python 3.12+ 
 ```bash
 python -m venv venv
 ```
