@@ -14,7 +14,7 @@ G_epsg_4326 = ox.graph_from_place(
 G_epsg_2263 = ox.project_graph(G_epsg_4326, to_crs="EPSG:2263")
 
 # Keep the projected graph for map matching and route generation.
-ox.save_graphml(G_epsg_2263, filepath="data/graph/manhattan_walk_2263.graphml")
+ox.save_graphml(G_epsg_2263, filepath="data/graph/osmnx/manhattan_walk_2263.graphml")
 
 # convert graph to node and edge GeoPandas GeoDataFrames 
 nodes, edges = ox.graph_to_gdfs(G_epsg_2263)
@@ -33,7 +33,7 @@ for df in (nodes, edges):
                 else (str(x) if pd.notna(x) else None)
             )
 
-edges.to_parquet("data/graph/manhattan_edges_2263.parquet")
-nodes.to_parquet("data/graph/manhattan_nodes_2263.parquet")
+edges.to_parquet("data/graph/osmnx/manhattan_edges_2263.parquet")
+nodes.to_parquet("data/graph/osmnx/manhattan_nodes_2263.parquet")
 
 print(f"Saved {len(nodes):,} nodes and {len(edges):,} edges.")

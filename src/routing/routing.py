@@ -126,14 +126,14 @@ def extract_route_edges(
 class DijkstraRouter: 
     """Load the projected street graph and route all six evaluation models."""
     def __init__(self):
-        graph_dir = PROJECT_ROOT / "data" / "graph"
-        processed_dir = graph_dir / "processed"
+        osmnx_dir = PROJECT_ROOT / "data" / "graph" / "osmnx"
+        processed_dir = PROJECT_ROOT / "data" / "graph" / "processed"
         nodes_path = processed_dir / "manhattan_nodes_2263.parquet"
 
         # we are only scoring the edges so this is actually just the original file 
         # we copy the nodes over from raw graph to processed 
         if not nodes_path.exists():
-            nodes_path = graph_dir / "manhattan_nodes_2263.parquet"
+            nodes_path = osmnx_dir / "manhattan_nodes_2263.parquet"
 
         # use either the scored edges or default edges as backup 
         scored_path = processed_dir / "scored_edges_2263.parquet"
@@ -143,7 +143,7 @@ class DijkstraRouter:
             mock_scores = False
         else:
             print('Using unscored edges backup parquet file')
-            edges_path = graph_dir / "manhattan_edges_2263.parquet"
+            edges_path = osmnx_dir / "manhattan_edges_2263.parquet"
             mock_scores = True
 
         if not nodes_path.exists():
