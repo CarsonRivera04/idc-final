@@ -1,0 +1,5 @@
+layer,dataset_id,raw_rows,kept_rows
+crime_points,qgea-i56i,527878,128202
+crash_points,h9gi-nx95,6821,6821
+parks,enfh-gkve,396,396
+restrooms,i7jb-7jku,998,421
