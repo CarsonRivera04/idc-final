@@ -1,0 +1,186 @@
+route_id,kind,origin,destination,via
+P001,point,Inwood Hill Park,Broadway & Dyckman St,
+P002,point,Broadway & Dyckman St,Fort Tryon Park,
+P003,point,Fort Tryon Park,Broadway & W 181st St,
+P004,point,Broadway & W 181st St,Fort Washington Ave & W 168th St,
+P005,point,Fort Washington Ave & W 168th St,St Nicholas Ave & W 145th St,
+P006,point,Broadway & W 181st St,Amsterdam Ave & W 173rd St,
+P007,point,St Nicholas Ave & W 145th St,Convent Ave & W 138th St,
+P008,point,Convent Ave & W 138th St,Broadway & W 125th St,
+P009,point,Broadway & W 125th St,Broadway & W 116th St,
+P010,point,Broadway & W 116th St,Riverside Church,
+P011,point,Apollo Theater,Marcus Garvey Park,
+P012,point,Marcus Garvey Park,Lexington Ave & E 116th St,
+P013,point,Lexington Ave & E 116th St,1st Ave & E 116th St,
+P014,point,Apollo Theater,Harlem Meer,
+P015,point,Harlem Meer,Frederick Douglass Circle,
+P016,point,Malcolm X Blvd & W 135th St,Apollo Theater,
+P017,point,Morningside Park,Broadway & W 116th St,
+P018,point,St Nicholas Park,Morningside Park,
+P019,point,Broadway & W 157th St,Fort Washington Ave & W 168th St,
+P020,point,Broadway & W 116th St,Cathedral of St. John the Divine,
+P021,point,Cathedral of St. John the Divine,Broadway & W 96th St,
+P022,point,1st Ave & E 116th St,2nd Ave & E 96th St,
+P023,point,Lexington Ave & E 116th St,Lexington Ave & E 86th St,
+P024,point,Frederick Douglass Circle,Broadway & W 96th St,
+P025,point,Riverside Church,Riverside Dr & W 96th St,
+P026,point,Broadway & W 96th St,Broadway & W 72nd St,
+P027,point,Broadway & W 96th St,Amsterdam Ave & W 103rd St,
+P028,point,Amsterdam Ave & W 103rd St,American Museum of Natural History,
+P029,point,American Museum of Natural History,Lincoln Center,
+P030,point,Lincoln Center,Columbus Circle,
+P031,point,Broadway & W 72nd St,79th Street Boat Basin,
+P032,point,79th Street Boat Basin,Broadway & W 86th St,
+P033,point,Broadway & W 86th St,Metropolitan Museum of Art,
+P034,point,American Museum of Natural History,Metropolitan Museum of Art,
+P035,point,Columbus Circle,Times Square,
+P036,point,Lincoln Center,Hudson Yards,
+P037,point,Strawberry Fields,Columbus Circle,
+P038,point,Broadway & W 72nd St,Bethesda Fountain,
+P039,point,Riverside Dr & W 96th St,79th Street Boat Basin,
+P040,point,Columbus Ave & W 100th St,Central Park West & W 86th St,
+P041,point,West End Ave & W 79th St,Lincoln Center,
+P042,point,Amsterdam Ave & W 110th St,Broadway & W 96th St,
+P043,point,Lexington Ave & E 86th St,Carl Schurz Park,
+P044,point,Carl Schurz Park,2nd Ave & E 96th St,
+P045,point,2nd Ave & E 96th St,Metropolitan Museum of Art,
+P046,point,Metropolitan Museum of Art,Madison Ave & E 72nd St,
+P047,point,Madison Ave & E 72nd St,Hunter College,
+P048,point,Hunter College,Lexington Ave & E 59th St,
+P049,point,1st Ave & E 79th St,York Ave & E 72nd St,
+P050,point,York Ave & E 72nd St,Lexington Ave & E 59th St,
+P051,point,Lexington Ave & E 86th St,Guggenheim Museum,
+P052,point,Guggenheim Museum,Conservatory Garden,
+P053,point,Conservatory Garden,Lexington Ave & E 116th St,
+P054,point,1st Ave & E 79th St,Lexington Ave & E 86th St,
+P055,point,Madison Ave & E 72nd St,Central Park Zoo,
+P056,point,Central Park Zoo,Grand Army Plaza,
+P057,point,Lexington Ave & E 59th St,Grand Central Terminal,
+P058,point,2nd Ave & E 60th St,Sutton Place & E 57th St,
+P059,point,Sutton Place & E 57th St,United Nations Headquarters,
+P060,point,1st Ave & E 68th St,Carl Schurz Park,
+P061,point,Roosevelt Island Tram Station Roosevelt Island,Franklin D. Roosevelt Four Freedoms State Park,
+P062,point,Roosevelt Island Lighthouse,Roosevelt Island Tram Station Roosevelt Island,
+P063,point,Grand Central Terminal,Bryant Park,
+P064,point,Bryant Park,Times Square,
+P065,point,Times Square,Rockefeller Center,
+P066,point,Rockefeller Center,Grand Central Terminal,
+P067,point,Penn Station,Herald Square,
+P068,point,Herald Square,Empire State Building,
+P069,point,Empire State Building,Grand Central Terminal,
+P070,point,Port Authority Bus Terminal,Times Square,
+P071,point,Port Authority Bus Terminal,Hudson Yards,
+P072,point,Hudson Yards,Penn Station,
+P073,point,Penn Station,Madison Square Park,
+P074,point,United Nations Headquarters,Grand Central Terminal,
+P075,point,2nd Ave & E 42nd St,Bryant Park,
+P076,point,9th Ave & W 50th St,Rockefeller Center,
+P077,point,9th Ave & W 50th St,Columbus Circle,
+P078,point,Intrepid Museum,Times Square,
+P079,point,Intrepid Museum,Hudson Yards,
+P080,point,Museum of Modern Art,Grand Army Plaza,
+P081,point,Carnegie Hall,Rockefeller Center,
+P082,point,Carnegie Hall,Times Square,
+P083,point,3rd Ave & E 34th St,Empire State Building,
+P084,point,3rd Ave & E 34th St,Madison Square Park,
+P085,point,Madison Square Park,Union Square,
+P086,point,Flatiron Building,Herald Square,
+P087,point,8th Ave & W 23rd St,Penn Station,
+P088,point,8th Ave & W 23rd St,Chelsea Market,
+P089,point,Chelsea Market,Hudson Yards,
+P090,point,Grand Central Terminal,Madison Square Park,
+P091,point,1st Ave & E 27th St,Madison Square Park,
+P092,point,2nd Ave & E 30th St,Stuyvesant Square,
+P093,point,Union Square,Washington Square Park,
+P094,point,Washington Square Park,Astor Place,
+P095,point,Astor Place,Tompkins Square Park,
+P096,point,Tompkins Square Park,Stuyvesant Square,
+P097,point,Stuyvesant Square,Union Square,
+P098,point,Gramercy Park,Union Square,
+P099,point,1st Ave & E 20th St,Gramercy Park,
+P100,point,Chelsea Market,Washington Square Park,
+P101,point,Chelsea Market,Christopher St & 7th Ave S,
+P102,point,Christopher St & 7th Ave S,Washington Square Park,
+P103,point,Washington Square Park,Broadway & Spring St,
+P104,point,Broadway & Spring St,Canal St & Lafayette St,
+P105,point,Canal St & Lafayette St,Columbus Park Chinatown,
+P106,point,Columbus Park Chinatown,City Hall Park,
+P107,point,City Hall Park,Oculus World Trade Center,
+P108,point,Oculus World Trade Center,Battery Park,
+P109,point,Battery Park,Wall St & Broadway,
+P110,point,Wall St & Broadway,South Street Seaport,
+P111,point,South Street Seaport,City Hall Park,
+P112,point,Seward Park,Essex St & Delancey St,
+P113,point,Essex St & Delancey St,Tompkins Square Park,
+P114,point,Essex St & Delancey St,Columbus Park Chinatown,
+P115,point,East River Park,Tompkins Square Park,
+P116,point,Houston St & Broadway,Tompkins Square Park,
+P117,point,Rockefeller Park Battery Park City,Oculus World Trade Center,
+P118,point,Pier 25 Hudson River Park,Washington Square Park,
+P119,point,Pier 25 Hudson River Park,Broadway & Spring St,
+P120,point,Christopher St & 7th Ave S,Pier 45 Hudson River Park,
+P121,point,Brooklyn Bridge Manhattan entrance,Columbus Park Chinatown,
+P122,point,Battery Park,Rockefeller Park Battery Park City,
+P123,point,1st Ave & E 18th St,Tompkins Square Park,
+P124,point,Union Square,Chelsea Market,
+P125,point,Union Square,8th Ave & W 23rd St,
+P126,point,Little Island,Chelsea Market,
+P127,point,Little Island,Washington Square Park,
+P128,point,Tompkins Square Park,East River Park,
+P129,point,Pike St & East Broadway,South Street Seaport,
+P130,point,6th Ave & Canal St,Washington Square Park,
+P131,point,Columbus Circle,Grand Central Terminal,
+P132,point,Lincoln Center,Metropolitan Museum of Art,
+P133,point,Times Square,Union Square,
+P134,point,Union Square,City Hall Park,
+P135,point,Grand Central Terminal,Union Square,
+P136,point,Penn Station,Washington Square Park,
+P137,point,Hudson Yards,Bryant Park,
+P138,point,Broadway & W 125th St,Broadway & W 96th St,
+P139,point,Lexington Ave & E 86th St,Grand Central Terminal,
+P140,point,Battery Park,Washington Square Park,
+L001,loop,Columbus Circle,Columbus Circle,Bethesda Fountain;Strawberry Fields
+L002,loop,Grand Army Plaza,Grand Army Plaza,Central Park Zoo;Bethesda Fountain
+L003,loop,Metropolitan Museum of Art,Metropolitan Museum of Art,Central Park West & W 96th St;Central Park West & W 79th St
+L004,loop,American Museum of Natural History,American Museum of Natural History,Riverside Dr & W 96th St;79th Street Boat Basin
+L005,loop,Broadway & W 72nd St,Broadway & W 72nd St,Riverside Dr & W 96th St;Broadway & W 96th St
+L006,loop,Broadway & W 116th St,Broadway & W 116th St,Morningside Park;Riverside Church
+L007,loop,Harlem Meer,Harlem Meer,Central Park West & W 100th St;5th Ave & E 102nd St
+L008,loop,Marcus Garvey Park,Marcus Garvey Park,Apollo Theater;Malcolm X Blvd & W 135th St
+L009,loop,Fort Tryon Park,Fort Tryon Park,Inwood Hill Park;Broadway & Dyckman St
+L010,loop,Broadway & W 181st St,Broadway & W 181st St,Fort Tryon Park;Fort Washington Ave & W 168th St
+L011,loop,St Nicholas Ave & W 145th St,St Nicholas Ave & W 145th St,Convent Ave & W 138th St;St Nicholas Park
+L012,loop,Carl Schurz Park,Carl Schurz Park,2nd Ave & E 96th St;Lexington Ave & E 86th St
+L013,loop,Lexington Ave & E 86th St,Lexington Ave & E 86th St,Metropolitan Museum of Art;Madison Ave & E 72nd St
+L014,loop,York Ave & E 72nd St,York Ave & E 72nd St,Carl Schurz Park;Lexington Ave & E 79th St
+L015,loop,Hunter College,Hunter College,Central Park Zoo;Lexington Ave & E 59th St
+L016,loop,Sutton Place & E 57th St,Sutton Place & E 57th St,United Nations Headquarters;Grand Central Terminal
+L017,loop,Grand Central Terminal,Grand Central Terminal,Bryant Park;Rockefeller Center
+L018,loop,Times Square,Times Square,Columbus Circle;Rockefeller Center
+L019,loop,Hudson Yards,Hudson Yards,Intrepid Museum;Port Authority Bus Terminal
+L020,loop,Penn Station,Penn Station,Hudson Yards;Chelsea Market
+L021,loop,Madison Square Park,Madison Square Park,Union Square;Gramercy Park
+L022,loop,Empire State Building,Empire State Building,Madison Square Park;Bryant Park
+L023,loop,Union Square,Union Square,Washington Square Park;Astor Place
+L024,loop,Tompkins Square Park,Tompkins Square Park,East River Park;Essex St & Delancey St
+L025,loop,Stuyvesant Square,Stuyvesant Square,1st Ave & E 20th St;Tompkins Square Park
+L026,loop,Washington Square Park,Washington Square Park,Christopher St & 7th Ave S;Pier 45 Hudson River Park
+L027,loop,Chelsea Market,Chelsea Market,Little Island;8th Ave & W 23rd St
+L028,loop,Battery Park,Battery Park,South Street Seaport;City Hall Park
+L029,loop,Oculus World Trade Center,Oculus World Trade Center,Rockefeller Park Battery Park City;Battery Park
+L030,loop,City Hall Park,City Hall Park,Columbus Park Chinatown;Canal St & Lafayette St
+L031,loop,Broadway & Spring St,Broadway & Spring St,Pier 25 Hudson River Park;6th Ave & Canal St
+L032,loop,Seward Park,Seward Park,South Street Seaport;Columbus Park Chinatown
+L033,loop,Roosevelt Island Tram Station Roosevelt Island,Roosevelt Island Tram Station Roosevelt Island,Franklin D. Roosevelt Four Freedoms State Park;Roosevelt Island Lighthouse
+L034,loop,Central Park West & W 86th St,Central Park West & W 86th St,5th Ave & E 90th St;5th Ave & E 79th St
+L035,loop,Broadway & W 96th St,Broadway & W 96th St,Amsterdam Ave & W 110th St;Frederick Douglass Circle
+L036,loop,Lincoln Center,Lincoln Center,Columbus Circle;9th Ave & W 50th St
+L037,loop,Intrepid Museum,Intrepid Museum,9th Ave & W 50th St;Times Square
+L038,loop,Museum of Modern Art,Museum of Modern Art,Grand Army Plaza;Bryant Park
+L039,loop,United Nations Headquarters,United Nations Headquarters,3rd Ave & E 34th St;Grand Central Terminal
+L040,loop,Astor Place,Astor Place,Tompkins Square Park;Houston St & Broadway
+L041,loop,Gramercy Park,Gramercy Park,Stuyvesant Square;Madison Square Park
+L042,loop,Lexington Ave & E 116th St,Lexington Ave & E 116th St,Marcus Garvey Park;Harlem Meer
+L043,loop,Riverside Church,Riverside Church,Broadway & W 125th St;Morningside Park
+L044,loop,Wall St & Broadway,Wall St & Broadway,Battery Park;South Street Seaport
+L045,loop,Amsterdam Ave & W 173rd St,Amsterdam Ave & W 173rd St,Broadway & W 157th St;Fort Washington Ave & W 168th St

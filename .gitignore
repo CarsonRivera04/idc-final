@@ -16,3 +16,5 @@ data/graph/osmnx/*
 !data/graph/processed/
 data/graph/processed/*
 !data/graph/processed/.gitkeep
+
+!data/corpus/
