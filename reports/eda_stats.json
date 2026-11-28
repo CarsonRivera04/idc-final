@@ -1,0 +1,64 @@
+{
+  "downloaded_rows_in_bbox": {
+    "crime": 128202,
+    "crashes": 6821,
+    "parks": 396,
+    "restrooms": 421
+  },
+  "within_150ft_of_manhattan_network": {
+    "crime": 64087,
+    "crashes": 3494,
+    "restrooms": 225,
+    "pedestrians_injured": 3589,
+    "pedestrians_killed": 49
+  },
+  "offense_mix": {
+    "PETIT LARCENY": 13719,
+    "ASSAULT 3 & RELATED OFFENSES": 12962,
+    "GRAND LARCENY": 12239,
+    "HARRASSMENT 2": 11200,
+    "FELONY ASSAULT": 5185,
+    "ROBBERY": 3989,
+    "DANGEROUS WEAPONS": 3082,
+    "SEX CRIMES": 1524,
+    "RAPE": 93,
+    "MURDER & NON-NEGL. MANSLAUGHTER": 76,
+    "KIDNAPPING & RELATED OFFENSES": 18
+  },
+  "directed_edges": 110102,
+  "unique_streets": 55040,
+  "crime_crash_top_decile_jaccard": 0.21999335032694226,
+  "share_of_top_crime_streets_also_top_crash": 0.3606468023255814,
+  "correlation": {
+    "C_score": {
+      "C_score": 1.0,
+      "T_score": 0.466,
+      "Q_score": 0.05
+    },
+    "T_score": {
+      "C_score": 0.466,
+      "T_score": 1.0,
+      "Q_score": 0.138
+    },
+    "Q_score": {
+      "C_score": 0.05,
+      "T_score": 0.138,
+      "Q_score": 1.0
+    }
+  },
+  "mean_scores": {
+    "C_score": 0.215,
+    "T_score": 0.161,
+    "Q_score": 0.335
+  },
+  "share_zero": {
+    "C_score": 0.172,
+    "T_score": 0.535
+  },
+  "strava": {
+    "routes_used": 2,
+    "routes_skipped": 1,
+    "route_share_on_top_crash_streets": 0.025447651721504018,
+    "network_share_on_top_crash_streets": 0.08810502261582637
+  }
+}
