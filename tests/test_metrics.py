@@ -6,7 +6,7 @@ from src.evaluation import metrics
 
 
 def make_route():
-    # two straight 1000 ft edges in a row along the x axis
+    # two 1000 m edges in a row (geometry is in feet, the length column is in meters like OSMnx)
     return gpd.GeoDataFrame(
         {
             "length": [1000.0, 1000.0],
@@ -30,7 +30,7 @@ def test_count_nearby_points_counts_each_point_once():
 
 
 def test_per_km():
-    assert metrics.per_km(10, metrics.FEET_PER_KM) == pytest.approx(10.0)
+    assert metrics.per_km(10, 1000.0) == pytest.approx(10.0)
     assert metrics.per_km(5, 0) == 0.0
 
 

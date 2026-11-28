@@ -47,6 +47,8 @@ The main comparison and ablation use lambda = 1.5 (the app default). The sweep t
 | Composite score | `100 * (1 - length-weighted average of 0.40 C + 0.35 T + 0.25 Q)`, so 100 is a penalty-free route |
 | Detour % | Extra length compared with the shortest path through the same waypoints |
 
+**Units:** OSMnx stores the edge `length` column in meters, while geometry (buffers, distances) is EPSG:2263 feet.
+
 Run the tests with `python -m pytest tests/test_metrics.py`.
 
 ## 4. Limits to mention

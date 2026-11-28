@@ -6,18 +6,18 @@ Main comparison and ablation use lambda = 1.5. Values are averages over all rout
 
 | model | length_km | crime_per_km | crash_per_km | qol_pct | composite | detour_pct | routes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B1_Strava | 0.57 | 719.80 | 41.06 | 86.35 | 70.24 | 25.18 | 182 |
-| B2_Shortest | 0.44 | 766.26 | 41.78 | 83.61 | 70.35 | 0.00 | 182 |
-| B3_Happy_Only | 0.45 | 735.65 | 40.96 | 87.55 | 72.11 | 2.13 | 182 |
-| Ours_RightOfWay | 0.45 | 605.77 | 32.92 | 84.74 | 75.72 | 2.06 | 182 |
+| B1_Strava | 1.89 | 219.40 | 12.52 | 86.35 | 70.24 | 25.18 | 182 |
+| B2_Shortest | 1.46 | 233.55 | 12.73 | 83.61 | 70.35 | 0.00 | 182 |
+| B3_Happy_Only | 1.49 | 224.23 | 12.48 | 87.55 | 72.11 | 2.13 | 182 |
+| Ours_RightOfWay | 1.49 | 184.64 | 10.03 | 84.74 | 75.72 | 2.06 | 182 |
 
 ## Ablation
 
 | model | length_km | crime_per_km | crash_per_km | qol_pct | composite | detour_pct | routes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| B4_Crime_Only | 0.46 | 546.38 | 34.37 | 82.52 | 75.42 | 3.53 | 182 |
-| B5_Traffic_Only | 0.46 | 638.42 | 29.61 | 83.35 | 75.14 | 3.05 | 182 |
-| Ours_RightOfWay | 0.45 | 605.77 | 32.92 | 84.74 | 75.72 | 2.06 | 182 |
+| B4_Crime_Only | 1.51 | 166.54 | 10.48 | 82.52 | 75.42 | 3.53 | 182 |
+| B5_Traffic_Only | 1.50 | 194.59 | 9.03 | 83.35 | 75.14 | 3.05 | 182 |
+| Ours_RightOfWay | 1.49 | 184.64 | 10.03 | 84.74 | 75.72 | 2.06 | 182 |
 
 ## Lambda sensitivity (Right-of-Way vs. shortest path)
 

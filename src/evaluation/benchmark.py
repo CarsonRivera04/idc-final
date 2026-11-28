@@ -16,7 +16,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from src.evaluation.metrics import evaluate_route, route_length_ft
+from src.evaluation.metrics import evaluate_route, route_length_m
 from src.evaluation.plots import make_all_plots
 from src.graph.map_match import decode_and_project_polyline, snap_strava_to_graph
 from src.routing.routing import DijkstraRouter, extract_route_edges
@@ -99,10 +99,10 @@ def run_main_benchmark(router, snapped, crime, crash):
         results = router.route_from_waypoints(
             route["waypoints"], route["original_snapped_nodes"], lam=MAIN_LAMBDA
         )
-        shortest_ft = route_length_ft(results["B2_Shortest"]["edges_gdf"])
+        shortest_m = route_length_m(results["B2_Shortest"]["edges_gdf"])
         for model, result in results.items():
             row = {"route_id": route["route_id"], "kind": route["kind"], "model": model}
-            row.update(evaluate_route(result["edges_gdf"], crime, crash, shortest_ft))
+            row.update(evaluate_route(result["edges_gdf"], crime, crash, shortest_m))
             rows.append(row)
         print(f"Main benchmark: {number}/{len(snapped)} routes done")
     return pd.DataFrame(rows)
@@ -122,18 +122,18 @@ def run_lambda_sweep(router, snapped, crime, crash):
     for route in snapped:
         nodes = stitch(router.G, route["waypoints"], "cost_shortest")
         edges = extract_route_edges(router.G, nodes, "cost_shortest")
-        shortest_ft = route_length_ft(edges)
-        shortest[route["route_id"]] = (shortest_ft, evaluate_route(edges, crime, crash, shortest_ft))
+        shortest_m = route_length_m(edges)
+        shortest[route["route_id"]] = (shortest_m, evaluate_route(edges, crime, crash, shortest_m))
 
     rows = []
     for lam in SWEEP_LAMBDAS:
         # costs are recomputed once per lambda, not once per route
         router.compute_edge_costs(lam=lam)
         for route in snapped:
-            shortest_ft, base = shortest[route["route_id"]]
+            shortest_m, base = shortest[route["route_id"]]
             nodes = stitch(router.G, route["waypoints"], "cost_row")
             edges = extract_route_edges(router.G, nodes, "cost_row")
-            ours = evaluate_route(edges, crime, crash, shortest_ft)
+            ours = evaluate_route(edges, crime, crash, shortest_m)
             rows.append({
                 "lambda": lam,
                 "route_id": route["route_id"],
