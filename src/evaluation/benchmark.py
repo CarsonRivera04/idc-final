@@ -72,6 +72,10 @@ def snap_routes(router, routes):
         except (ValueError, nx.NetworkXException) as error:
             print(f"Skipped {route['route_id']}: {error}")
             continue
+        # Google can end a loop at another entrance of the same place, so split those loops into 3 legs here
+        path = result["original_snapped_nodes"]
+        if route["kind"] == "loop" and len(result["waypoints"]) == 2 and len(path) >= 6:
+            result["waypoints"] = [path[0], path[len(path) // 3], path[(2 * len(path)) // 3], path[-1]]
         if len(set(result["waypoints"])) < 2:
             print(f"Skipped {route['route_id']}: snapped to a single graph node")
             continue
