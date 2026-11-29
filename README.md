@@ -42,6 +42,30 @@ streamlit run app.py
 
 The app uses `data/graph/osmnx/manhattan_nodes_2263.parquet` and `data/graph/processed/scored_edges_2263.parquet` for routing. Crime and crash rates use `data/clean/crime_points.parquet` and `data/clean/crash_points.parquet`. 
 
+### Use Your Own Strava Routes or Try These
+You can compare your own Strava routes in the app, or try these sample routes:
+
+* **Origin:** Broadway & W 181st St
+* **Destination:** Fort Washington Ave & W 168th
+* **Polyline:**
+    ```text
+    cqixF`qgbMHYb@PbBrBlB|BTP?DXVV`@d@f@BAVRAJB?Kj@OfAa@vDCj@~C~@fBf@?BTH@CzM~DfA^x@`@RN?AdBpAABPRBEz@j@h@RVHdBf@
+    ```
+
+* **Origin:** Convent Ave & W 138th St
+* **Destination:** Broadway & W 125th St
+* **Polyline:**
+    ```text
+    cvcxFxfjbMHUOb@~IbGXVCDPZ@E`A~B`@h@hCfBy@jCMp@rA|@Y~@`@~@f@b@p@~@KZMpAKh@M^pBtAm@hBk@jBzA~@^PAFnAv@XV
+    ```
+
+* **Origin:** 1st Ave & E 116th St
+* **Destination:** 2nd Ave & E 96th St
+* **Polyline:**
+    ```text
+    m}~wFxogbMyCjJc@nASv@rAz@VJAB\Tj@^RPxCnB?BTL@Ax@h@`@X^R?AhBnAzBxA?BRN@AdBhAp@h@pAx@VJRRpCfBXHd@ZCDh@Z`BhA?@nAv@l@d@ZX@ExE`D^X@ErA|@VLl@d@t@d@b@RDJ~AdA@BXP@EhExCHDAB`@R@Ad@Z^Nb@X
+    ```
+
 ## Run the Evaluation
 
 The route corpus is committed in `data/corpus/routes.csv` and `data/corpus/polylines.txt`. The benchmark uses the committed graph and scored edges, and skips routes whose points fall outside street-network coverage. 
