@@ -52,7 +52,15 @@ def build_route_map(routes):
             raise ValueError(f"The router did not return the {label} route.")
 
         edges = result["edges_gdf"]
-        route_layer = folium.FeatureGroup(name=label, overlay=True, show=True)
+        color = ROUTE_COLORS[route_id]
+        layer_label = (
+            f'<span style="display:inline-block;width:12px;height:12px;'
+            f'margin-right:6px;background:{color};border:1px solid {color};'
+            f'"></span>{label}'
+        )
+        route_layer = folium.FeatureGroup(
+            name=layer_label, overlay=True, show=True
+        )
 
         if not edges.empty:
             edges_wgs84 = edges.to_crs("EPSG:4326")
@@ -62,7 +70,7 @@ def build_route_map(routes):
             line_weight = 6 if route_id == "Ours_RightOfWay" else 4
             folium.GeoJson(
                 edges_wgs84.to_json(),
-                style_function=lambda _feature, color=ROUTE_COLORS[route_id], weight=line_weight: {
+                style_function=lambda _feature, color=color, weight=line_weight: {
                     "color": color,
                     "weight": weight,
                     "opacity": 0.9,
