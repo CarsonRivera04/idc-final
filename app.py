@@ -3,17 +3,21 @@ from pathlib import Path
 from threading import Lock
 
 import folium
+import geopandas as gpd
 import networkx as nx
+import pandas as pd
 import streamlit as st
 from streamlit_folium import st_folium
 
 from src.routing.routing import DijkstraRouter
+from src.evaluation.metrics import evaluate_route, route_length_m
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 SCORED_EDGES_PATH = (
     PROJECT_ROOT / "data" / "graph" / "processed" / "scored_edges_2263.parquet"
 )
+CLEAN_DATA_PATH = PROJECT_ROOT / "data" / "clean"
 
 ROUTE_LABELS = {
     "B1_Strava": "Original Strava",
@@ -38,6 +42,55 @@ def get_routing_resources():
     return DijkstraRouter(), Lock()
 
 
+@st.cache_resource
+def get_incident_points():
+    crime_path = CLEAN_DATA_PATH / "crime_points.parquet"
+    crash_path = CLEAN_DATA_PATH / "crash_points.parquet"
+    if not crime_path.exists() or not crash_path.exists():
+        return None, None
+    return (
+        gpd.read_parquet(crime_path).to_crs("EPSG:2263"),
+        gpd.read_parquet(crash_path).to_crs("EPSG:2263"),
+    )
+
+
+def build_route_comparison(routes, weights):
+    crime_points, crash_points = get_incident_points()
+    shortest_length_m = route_length_m(routes["B2_Shortest"]["edges_gdf"])
+    rows = []
+
+    for route_id, label in ROUTE_LABELS.items():
+        edges = routes[route_id]["edges_gdf"]
+        metrics = evaluate_route(
+            edges,
+            crime_points
+            if crime_points is not None
+            else gpd.GeoDataFrame(geometry=[], crs="EPSG:2263"),
+            crash_points
+            if crash_points is not None
+            else gpd.GeoDataFrame(geometry=[], crs="EPSG:2263"),
+            shortest_length_m,
+            weights=weights,
+        )
+        rows.append(
+            {
+                "Route": label,
+                "Route length (km)": metrics["length_km"],
+                "Crime incidents/km ↓": (
+                    metrics["crime_per_km"] if crime_points is not None else None
+                ),
+                "Pedestrian crashes/km ↓": (
+                    metrics["crash_per_km"] if crash_points is not None else None
+                ),
+                "Near park/restroom (%) ↑": metrics["qol_pct"],
+                "Detour vs. shortest (%) ↓": metrics["detour_pct"],
+            }
+        )
+
+    has_incident_data = crime_points is not None and crash_points is not None
+    return pd.DataFrame(rows).set_index("Route"), has_incident_data
+
+
 def build_route_map(routes):
     route_map = folium.Map(
         location=[40.7831, -73.9712],
@@ -52,7 +105,15 @@ def build_route_map(routes):
             raise ValueError(f"The router did not return the {label} route.")
 
         edges = result["edges_gdf"]
-        route_layer = folium.FeatureGroup(name=label, overlay=True, show=True)
+        color = ROUTE_COLORS[route_id]
+        layer_label = (
+            f'<span style="display:inline-block;width:12px;height:12px;'
+            f'margin-right:6px;background:{color};border:1px solid {color};'
+            f'"></span>{label}'
+        )
+        route_layer = folium.FeatureGroup(
+            name=layer_label, overlay=True, show=True
+        )
 
         if not edges.empty:
             edges_wgs84 = edges.to_crs("EPSG:4326")
@@ -62,7 +123,7 @@ def build_route_map(routes):
             line_weight = 6 if route_id == "Ours_RightOfWay" else 4
             folium.GeoJson(
                 edges_wgs84.to_json(),
-                style_function=lambda _feature, color=ROUTE_COLORS[route_id], weight=line_weight: {
+                style_function=lambda _feature, color=color, weight=line_weight: {
                     "color": color,
                     "weight": weight,
                     "opacity": 0.9,
@@ -169,6 +230,11 @@ if run_routes:
             st.error(f"Could not calculate routes: {error}")
         else:
             st.session_state["route_results"] = route_results
+            st.session_state["route_weights"] = {
+                "w_c": w_c,
+                "w_t": w_t,
+                "w_q": w_q,
+            }
             st.session_state["route_run_number"] = (
                 st.session_state.get("route_run_number", 0) + 1
             )
@@ -182,6 +248,28 @@ if "route_results" in st.session_state:
         height=600,
         key=f"route-map-{st.session_state.get('route_run_number', 0)}",
         returned_objects=[],
+    )
+    st.subheader("Route comparison")
+    comparison, has_incident_data = build_route_comparison(
+        st.session_state["route_results"],
+        st.session_state.get("route_weights", {"w_c": 0.40, "w_t": 0.35, "w_q": 0.25}),
+    )
+    st.caption(
+        "Metrics are calculated for the route entered. Crime and crash rates count "
+        "incidents within 150 ft of the route; park/restroom coverage counts route "
+        "length within 200 m. Lower is better for crime, crashes, and detour; higher "
+        "is better for coverage."
+    )
+    if not has_incident_data:
+        st.info(
+            "Crime and crash rates need data/clean/crime_points.parquet and "
+            "crash_points.parquet. Missing rates appear as —."
+        )
+    st.dataframe(
+        comparison.style.format(
+            {column: "{:.1f}" for column in comparison.columns}, na_rep="—"
+        ),
+        use_container_width=True,
     )
 else:
     st.info("Enter a route and select Run with these settings to display the six routes.")

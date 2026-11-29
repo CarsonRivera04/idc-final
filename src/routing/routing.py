@@ -256,36 +256,3 @@ class DijkstraRouter:
             lam=lam,
             weights=weights,
         )
-    
-if __name__ == "__main__":
-    router = DijkstraRouter()
-    routes = router.route_from_polyline("o|ywFbykbMwRsMiE`MiGuEtD{KeOcL", lam=1.5)
-    # routes = router.route_from_polyline("ws{wFn~kbMuV{PgCpHoJaHxBcHwByA}F`RiWgQ", lam=1.5)
-    # routes = router.route_from_polyline("s}r~FbmavOoQPNl]}LDYaN", lam=1.5)
-    for _, _, _, edge in router.G.edges(keys=True, data=True):
-        for attribute in ("length", "C_score", "T_score", "Q_score"):
-            assert isinstance(edge[attribute], float)
-    for model, route in routes.items():
-        distance = float(route["edges_gdf"].get("length", []).sum())
-        print(f"{model}: {len(route['nodes'])} nodes, {distance:.1f} feet")
-
-    colors = {
-        "B1_Strava": "#808080",       # Gray
-        "B2_Shortest": "#FF0000",     # Red
-        "B3_Happy_Only": "#2ECC71",   # Green
-        "B4_Crime_Only": "#9B59B6",   # Purple
-        "B5_Traffic_Only": "#E67E22", # Orange
-        "Ours_RightOfWay": "#0066FF", # Blue
-    }
-
-    layers = []
-    for model, route in routes.items():
-        gdf = route["edges_gdf"].to_crs("EPSG:4326").copy()
-        gdf["model"] = model
-        gdf["stroke"] = colors[model]
-        gdf["stroke-width"] = 5 if model == "Ours_RightOfWay" else 3
-        layers.append(gdf[["model", "length", "C_score", "T_score", "Q_score", "stroke", "stroke-width", "geometry"]])
-
-    combined = gpd.GeoDataFrame(pd.concat(layers, ignore_index=True), crs="EPSG:4326")
-    combined.to_file("test_routes.geojson", driver="GeoJSON")
-    print("Saved test_routes.geojson")
