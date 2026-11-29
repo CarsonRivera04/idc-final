@@ -25,10 +25,10 @@
     "MURDER & NON-NEGL. MANSLAUGHTER": 76,
     "KIDNAPPING & RELATED OFFENSES": 18
   },
-  "directed_edges": 110102,
-  "unique_streets": 55040,
-  "crime_crash_top_decile_jaccard": 0.21999335032694226,
-  "share_of_top_crime_streets_also_top_crash": 0.3606468023255814,
+  "directed_edges": 110120,
+  "unique_streets": 55049,
+  "crime_crash_top_decile_jaccard": 0.2198581560283688,
+  "share_of_top_crime_streets_also_top_crash": 0.36046511627906974,
   "correlation": {
     "C_score": {
       "C_score": 1.0,
@@ -56,9 +56,9 @@
     "T_score": 0.535
   },
   "strava": {
-    "routes_used": 2,
-    "routes_skipped": 1,
-    "route_share_on_top_crash_streets": 0.025447651721504018,
-    "network_share_on_top_crash_streets": 0.08810502261582637
+    "routes_used": 182,
+    "routes_skipped": 3,
+    "route_share_on_top_crash_streets": 0.17508816011245365,
+    "network_share_on_top_crash_streets": 0.08808946678779547
   }
 }

@@ -1,20 +1,5 @@
 venv/
 cache/
 __pycache__/
-test_routes.geojson
 .DS_Store
 
-data/*
-
-!data/graph/
-data/graph/*
-
-!data/graph/osmnx/
-data/graph/osmnx/*
-!data/graph/osmnx/.gitkeep
-
-!data/graph/processed/
-data/graph/processed/*
-!data/graph/processed/.gitkeep
-
-!data/corpus/
