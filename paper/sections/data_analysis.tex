@@ -1,0 +1,68 @@
+% Data and Analysis (Luis)
+\section{Data and Analysis}
+\label{sec:data}
+
+Right-of-Way needs three kinds of data: a walkable street network for Manhattan, city records that describe how risky or pleasant each street is, and a set of test routes to evaluate on. Table~\ref{tab:data} lists every source and how much of it we kept after preprocessing.
+
+\begin{table*}[t]
+  \caption{Datasets used by Right-of-Way. ``Raw'' is what the query returned; ``Kept'' is what is left after preprocessing (Section~\ref{sec:data:prep}). Point layers are kept only if they fall within 150\,ft of the Manhattan walk network.}
+  \label{tab:data}
+  \small
+  \begin{tabular}{lllrl}
+    \toprule
+    Dataset & Source & Period & Raw & Kept and used for \\
+    \midrule
+    Walk network & OpenStreetMap via OSMnx~\cite{haklay2008osm,boeing2017osmnx} & Nov.\ 2026 & 35,201 nodes & 110,120 directed edges (55,049 streets, 2,268\,km): the graph $G$ \\
+    Crime complaints & NYPD Complaint Data~\cite{nyc_complaints} & 2024--2025 & 527,878 & 64,087 outdoor, street-relevant complaints: crime score $C(e)$ \\
+    Pedestrian crashes & Motor Vehicle Collisions~\cite{nyc_crashes} & 2024--2025 & 6,821 & 3,494 crashes (3,589 injured, 49 killed): crash score $T(e)$ \\
+    Parks & Parks Properties~\cite{nyc_parks} & current & 396 & 396 Manhattan park polygons: comfort score $Q(e)$ \\
+    Public restrooms & Public Restrooms~\cite{nyc_restrooms} & current & 998 & 225 operational restrooms: comfort score $Q(e)$ \\
+    Test routes & Google Routes API~\cite{google_routes} & Nov.\ 2026 & 185 & 182 walking routes (138 one-way, 44 loops): evaluation \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\subsection{Datasets and Preprocessing}
+\label{sec:data:prep}
+
+\textbf{Street network.} We download the OpenStreetMap walking network for ``Manhattan, New York, USA'' with OSMnx~\cite{boeing2017osmnx}. OSMnx simplifies the graph, so a chain of small segments between two intersections becomes one edge. We project the graph to EPSG:2263 (New York Long Island, in US feet) so that buffers and distances in the next steps are in feet. Edge lengths stay in meters because OSMnx computes them before projecting. We build the graph once and save it, because OpenStreetMap queries are slow and often rate limited.
+
+\textbf{City data.} All four city layers come from NYC Open Data~\cite{nyc_complaints,nyc_crashes,nyc_parks,nyc_restrooms}. We download points inside a box around Manhattan and project them to EPSG:2263. For crime, we drop complaints that happened inside a building and keep 11 offense types that can affect someone walking outside. Each type gets a severity weight: 3 for murder, rape, felony assault, robbery and kidnapping; 2 for misdemeanor assault, sex crimes and dangerous weapons; and 1 for grand larceny, petit larceny and harassment. For crashes, we keep only those that injured or killed a pedestrian and weight each crash by injured pedestrians plus $5\times$ killed pedestrians. For comfort, we keep non-retired parks and operational restrooms. The download box also covers parts of the Bronx, Queens, Brooklyn and New Jersey, so we drop any point that is more than 150\,ft from a Manhattan street. That step is why only 225 of 421 restrooms in the box are kept.
+
+\textbf{Test routes.} We could not use other people's Strava runs, because the Strava API only returns routes for users who log in and give permission. Instead, we wrote 185 start and end pairs across Manhattan, from Inwood to Battery Park, using landmarks and street intersections that Google can find reliably. 140 are one-way walks and 45 are loops that start and end at the same place and pass through two stops. We asked the Google Routes API~\cite{google_routes} for the walking route of each pair and saved the encoded polyline. We drop a route if any of its points is more than 500\,ft from a graph node. This removes the 3 Roosevelt Island routes, which fall outside our graph, and leaves 182 routes.
+
+\subsection{Analysis}
+\label{sec:data:analysis}
+
+Each observation below leads to one challenge (C1 to C3) and one design choice in the method.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/density_distribution.pdf}
+  \caption{Distribution of weighted incidents per acre of each street's 150\,ft buffer, for edges with at least one incident (log scale). Dashed lines are the 95th percentiles. Crashes are much sparser than crime, and both have a long tail to the right.}
+  \label{fig:density}
+\end{figure}
+
+\textbf{Observation 1: incidents are sparse points with a long tail (C1).} Crimes and crashes are recorded as points, usually at a corner or in the middle of a block, not on a street edge. Figure~\ref{fig:density} shows how many weighted incidents fall near each street once we count them in a 150\,ft buffer. 17.3\% of edges have no crime nearby and 53.5\% have no pedestrian crash. Among the rest, the values are very skewed: the worst edge has $10.6\times$ the crime density of the 95th percentile, and $5.4\times$ for crashes. If we scaled by the maximum, those few extreme blocks would push almost every other street close to zero. \emph{Design choice:} we count incidents per area of a buffer around each street, so short edges are not inflated, and scale by the 95th percentile instead of the maximum, capping at 1 (Section~\ref{sec:method:scoring}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.92\columnwidth]{figures/hotspot_overlap_map.pdf}
+  \caption{Manhattan streets in the top 10\% for crime score (blue), pedestrian crash score (orange), or both (purple), for 2024 and 2025. Only 36\% of the top crime streets are also top crash streets.}
+  \label{fig:hotspots}
+\end{figure}
+
+\textbf{Observation 2: the risk layers disagree (C2).} Figure~\ref{fig:hotspots} maps the 10\% of streets with the highest crime score and the 10\% with the highest crash score. Only 36\% of the top crime streets are also top crash streets. Across all streets, the crime and crash scores have a Pearson correlation of 0.47, and the comfort score is almost unrelated to either (0.05 with crime and 0.14 with crashes). So a route that avoids crime can still walk down a dangerous avenue for traffic, and the reverse. \emph{Design choice:} we keep three separate scores and add them up with weights inside one cost (Section~\ref{sec:method:routing}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/corpus_lengths.pdf}
+  \caption{Google walking distance of the 185 test routes. One-way walks have a median of 1.0\,km and loops a median of 3.1\,km.}
+  \label{fig:corpus}
+\end{figure}
+
+\textbf{Observation 3: test routes are dense polylines, and many are loops (C3).} A route from Google is a list of GPS points, about 31 points per kilometer, not a list of graph edges. Figure~\ref{fig:corpus} also shows that loops are a large part of the set (45 of 185) and are longer than one-way walks. A loop starts and ends at the same place, so the shortest path from its start to its end is empty. On top of that, 8 of the 45 loops end 500 to 1,215\,ft from where they started, because Google uses a different entrance of a big place like Battery Park or Grand Central. \emph{Design choice:} we match every point to the graph, rebuild the original route from those matches, and split every loop into three legs before routing (Section~\ref{sec:method:matching}).
+
+\subsection{Data Ethics}
+
+All city data comes from NYC Open Data and is free to use, and the street network comes from OpenStreetMap under the Open Database License, which requires attribution. We do not use any personal data. The complaint and crash records carry no names, and we only use how many of them fall near each street. We did not collect anyone's GPS traces; our test routes are routes that Google suggests between public places. The complaint data has a known limitation: it only covers reported incidents, and reporting rates differ between neighborhoods. Because our scores are built from it, Right-of-Way could steer people away from areas where more incidents get reported, which are not always the least safe areas. We return to this point in Section~\ref{sec:conclusion}.

@@ -1,0 +1,49 @@
+%% Right-of-Way final report, IDC 4290 Fall 2026
+%% ACM sigconf template (acmart). Do not change margins or fonts.
+\documentclass[sigconf]{acmart}
+
+%% class project: no ACM copyright block or reference format box
+\setcopyright{none}
+\settopmatter{printacmref=false}
+\renewcommand\footnotetextcopyrightpermission[1]{}
+\acmConference[IDC 4290]{Projects in Data Science}{Fall 2026}{Florida State University}
+
+%% packages used by the sections
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
+
+%% one color per component, same in the framework figure and later charts
+\definecolor{graphc}{HTML}{6B6E7E}
+\definecolor{scorec}{HTML}{2A78D6}
+\definecolor{matchc}{HTML}{2E9D5B}
+\definecolor{routec}{HTML}{E08A00}
+
+\begin{document}
+
+\title{Right-of-Way: Risk-Weighted Routing for Safer Walks in Manhattan}
+
+\author{Carson Rivera}
+\affiliation{\institution{Florida State University}\city{Tallahassee}\state{Florida}\country{USA}}
+\author{Noah Seay}
+\affiliation{\institution{Florida State University}\city{Tallahassee}\state{Florida}\country{USA}}
+\author{Luis Medina}
+\affiliation{\institution{Florida State University}\city{Tallahassee}\state{Florida}\country{USA}}
+\authornote{Code and data steps: \url{https://github.com/CarsonRivera04/idc-final}}
+
+\maketitle
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/problem_formulation}
+\input{sections/data_analysis}
+\input{sections/methodology}
+\input{sections/evaluation}
+\input{sections/conclusion}
+
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+
+\end{document}

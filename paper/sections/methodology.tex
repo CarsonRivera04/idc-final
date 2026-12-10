@@ -1,0 +1,137 @@
+% Methodology (Luis)
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Overview}
+\label{sec:method:overview}
+
+\begin{figure*}[t]
+  \centering
+  \begin{tikzpicture}[
+      font=\small,
+      box/.style={draw, rounded corners=2pt, align=center, minimum height=1.05cm, inner sep=4pt, line width=0.6pt},
+      data/.style={box, fill=black!5, draw=black!45, text width=2.55cm},
+      comp/.style={box, text width=3.0cm, line width=0.9pt},
+      outbox/.style={box, fill=black!5, draw=black!45, text width=2.7cm},
+      arr/.style={-{Stealth[length=2.2mm]}, line width=0.7pt, black!70}]
+    % inputs
+    \node[data] (osm) at (0, 1.45) {OpenStreetMap\\walk network};
+    \node[data] (nyc) at (0, 0) {NYC Open Data:\\crime, crashes,\\parks, restrooms};
+    \node[data] (poly) at (0, -1.6) {Route polyline\\(Google or user)};
+    % components
+    \node[comp, draw=graphc, fill=graphc!10] (graph) at (4.0, 1.45) {\textbf{(1) Street graph}\\OSMnx, EPSG:2263};
+    \node[comp, draw=scorec, fill=scorec!10] (score) at (4.0, 0) {\textbf{(2) Edge risk scoring}\\$C(e)$, $T(e)$, $Q(e)$ \quad \textit{C1}};
+    \node[comp, draw=matchc, fill=matchc!10] (match) at (4.0, -1.6) {\textbf{(3) Route matching}\\and loop splitting \quad \textit{C3}};
+    \node[comp, draw=routec, fill=routec!12, text width=3.3cm, minimum height=1.6cm] (route) at (8.6, -0.55) {\textbf{(4) Risk-weighted routing}\\cost $c_\lambda(e)$, Dijkstra\\per leg \quad \textit{C2}};
+    % outputs
+    \node[outbox] (o1) at (12.9, 0.55) {Right-of-Way route\\+ 5 comparison routes};
+    \node[outbox] (o2) at (12.9, -1.0) {Route metrics and\\Streamlit + Folium map};
+    % arrows
+    \draw[arr] (osm) -- (graph);
+    \draw[arr] (nyc) -- (score);
+    \draw[arr] (poly) -- (match);
+    \draw[arr] (graph) -- (score);
+    \draw[arr] (score.east) -- (route.west |- score.east);
+    \draw[arr] (match.east) -- (route.west |- match.east);
+    \draw[arr] (route.east) -- ++(0.35,0) |- (o1.west);
+    \draw[arr] (route.east) -- ++(0.35,0) |- (o2.west);
+    \node[font=\footnotesize, text=black!60] at (8.6, 0.7) {weights $w_c, w_t, w_q$ and detour $\lambda$};
+  \end{tikzpicture}
+  \caption{Overview of Right-of-Way. The street graph (1) is scored once from city data (2). For each request, the route is matched to the graph and split into legs (3), and the router (4) finds the cheapest path for each leg under the risk-weighted cost. Matching (3) and routing (4) both work on the scored graph. Each component is labeled with the challenge from Section~\ref{sec:data:analysis} that it answers.}
+  \label{fig:framework}
+\end{figure*}
+
+Figure~\ref{fig:framework} shows the four parts of Right-of-Way. The first two run once, offline: we build the Manhattan street graph (Section~\ref{sec:method:graph}) and give every street three scores from the city data (Section~\ref{sec:method:scoring}). The last two run for each route a user asks about. We match the route to the graph and split loops into legs (Section~\ref{sec:method:matching}), and then route each leg with Dijkstra's algorithm~\cite{dijkstra1959} under a cost that adds a risk penalty to each street's length (Section~\ref{sec:method:routing}). The output is the Right-of-Way route plus five comparison routes, which the Streamlit and Folium app draws on a map next to a score table.
+
+We use the following notation in the rest of this section. $G=(V,E)$ is the directed street graph. For an edge $e \in E$, $\ell(e)$ is its length in meters, and $C(e)$, $T(e)$ and $Q(e)$ are its crime, crash and comfort penalties, each between 0 and 1, where higher is worse. $w_c$, $w_t$ and $w_q$ are the weights of the three penalties, and $\lambda \ge 0$ is the detour tolerance.
+
+\subsection{Street Graph Construction}
+\label{sec:method:graph}
+
+We build $G$ from the OpenStreetMap walking network of Manhattan with OSMnx~\cite{boeing2017osmnx}, as described in Section~\ref{sec:data:prep}. Besides roads, the walking network includes footpaths, park paths and pedestrian plazas. A two-way street appears as two directed edges, one for each direction, so $G$ has 35,201 nodes and 110,120 edges. The graph is one strongly connected component, so there is always a path between any two nodes. We store the nodes and edges as GeoParquet files and rebuild the NetworkX~\cite{hagberg2008networkx} graph from them when the router starts, which takes about 4 seconds on a laptop.
+
+\subsection{Edge Risk Scoring}
+\label{sec:method:scoring}
+
+To address C1, we turn the incident points into one number per street that is fair to short and long streets and is not dominated by a few extreme blocks. For each edge $e$, let $B(e)$ be the area within 150\,ft of its geometry, about half a block on each side. For a point layer $X$ (crimes or crashes) where each point $p$ has a weight $\omega_p$ (Section~\ref{sec:data:prep}), the raw density of $e$ is
+\begin{equation}
+  d_X(e) = \frac{1}{\operatorname{area}\big(B(e)\big)} \sum_{p \in X,\; p \in B(e)} \omega_p .
+  \label{eq:density}
+\end{equation}
+We divide by the buffer area instead of the edge length because the buffer still has a fixed size at the ends of a very short edge, so a 20\,ft edge next to one crime does not get a huge score. To scale the densities between 0 and 1 without letting the tail in Figure~\ref{fig:density} take over, we divide by the 95th percentile of the nonzero values and cap at 1:
+\begin{equation}
+  S_X(e) = \min\!\left(1,\; \frac{d_X(e)}{P_{95}\big(\{d_X(e') > 0 : e' \in E\}\big)}\right).
+  \label{eq:normalize}
+\end{equation}
+The crime penalty is $C(e)=S_{\text{crime}}(e)$ and the crash penalty is $T(e)=S_{\text{crash}}(e)$.
+The comfort penalty uses distance instead of counts. Let $\delta(e)$ be the distance from the midpoint of $e$ to the nearest park polygon or public restroom. Then
+\begin{equation}
+  Q(e) = 1 - \exp\!\left(-\frac{\delta(e)}{200\,\text{m}}\right),
+  \label{eq:comfort}
+\end{equation}
+so $Q(e)=0$ next to a park, about 0.63 at 200\,m, and close to 1 far from any park or restroom. We compute all three scores with GeoPandas~\cite{jordahl2020geopandas} spatial joins, using a spatial index so each query only checks nearby edges. Scoring all 110,120 edges is a one-time step.
+
+\subsection{Route Matching and Loop Splitting}
+\label{sec:method:matching}
+
+To address C3, we convert the route the user gives us, an encoded polyline of latitude and longitude points, into two things: the original route as a path in $G$, used to score the human baseline, and a short list of waypoints for the router.
+
+\textbf{Matching.} We decode the polyline, project its points to the same coordinate system as $G$, and snap each point to its nearest graph node. Consecutive points often snap to the same node, so we remove repeats while keeping the order, which gives the node list $u_0, u_1, \dots, u_m$. Two consecutive nodes are not always neighbors, so we rebuild the original route by joining the shortest path (by length) between each pair $u_{i}$ and $u_{i+1}$. Before matching, we check that every point of the polyline is within 500\,ft of a graph node and reject the route otherwise, because a point that far from the graph would still snap to some node and produce a fake route.
+
+\textbf{Waypoints and loop splitting.} A one-way route only needs its two ends, so its waypoints are $(u_0, u_m)$. A loop starts and ends at almost the same node, so routing from $u_0$ to $u_m$ would return an empty or very short path. We treat a route as a loop if its first and last points are less than 500\,ft apart, or if it is labeled as a loop in our test set, which also catches the 8 loops that end at a different entrance. For a loop, we split the matched route at one third and two thirds of the way:
+\begin{equation}
+  W = \left(u_0,\; u_{\lfloor m/3 \rfloor},\; u_{\lfloor 2m/3 \rfloor},\; u_m\right).
+  \label{eq:waypoints}
+\end{equation}
+The router then routes the three legs one after another, so the result is still a loop that covers the same part of the city, but each leg can move to safer streets.
+
+\subsection{Risk-Weighted Routing}
+\label{sec:method:routing}
+
+To address C2, the cost of edge $e$ is its length plus a penalty that grows with all three scores:
+\begin{equation}
+  c_\lambda(e) = \ell(e)\,\Big(1 + \lambda\,\big(w_c\,C(e) + w_t\,T(e) + w_q\,Q(e)\big)\Big),
+  \label{eq:cost}
+\end{equation}
+where the weights add up to 1. We use $w_c=0.40$, $w_t=0.35$ and $w_q=0.25$ by default, so personal safety counts the most, then traffic safety, then comfort. We chose these weights and did not tune them; the app lets users change them. Since the weighted penalty is at most 1, a street costs at most $(1+\lambda)$ times its length. With our default $\lambda=1.5$, a street with the worst possible score counts as 2.5 times its length, so the router will take a detour of up to 150\% of that street's length to avoid it, and less for streets that are only somewhat risky. With $\lambda=0$, Equation~\ref{eq:cost} is just the length and Right-of-Way returns the shortest path.
+
+Every edge cost is at least its length and never negative, so Dijkstra's algorithm~\cite{dijkstra1959} finds the cheapest path. For waypoints $W=(v_0,\dots,v_k)$ from Section~\ref{sec:method:matching}, the final route joins the cheapest path of each leg:
+\begin{equation}
+  P^{*} = P^{*}(v_0, v_1) \oplus P^{*}(v_1, v_2) \oplus \dots \oplus P^{*}(v_{k-1}, v_k),
+  \label{eq:stitch}
+\end{equation}
+where $\oplus$ joins two paths and drops the repeated node. When two nodes are connected by more than one edge, for example a road and a parallel footpath, we use the cheaper one. The same router also produces our comparison routes by changing Equation~\ref{eq:cost}: $\lambda=0$ gives the shortest path, and setting one weight to 1 and the others to 0 gives the Happy-only, Crime-only and Crash-only routes used in Section~\ref{sec:eval}. Algorithm~\ref{alg:row} puts the steps together.
+
+\begin{algorithm}[t]
+  \caption{Right-of-Way routing for one request}
+  \label{alg:row}
+  \small
+  \begin{algorithmic}[1]
+    \Require scored graph $G$, encoded polyline $s$, weights $w_c,w_t,w_q$, detour $\lambda$
+    \Ensure Right-of-Way route $P^{*}$ and original route $P_0$
+    \State $X \gets$ decode $s$ and project to EPSG:2263
+    \If{any point of $X$ is more than 500\,ft from a node of $G$}
+      \State \Return error: route outside Manhattan
+    \EndIf
+    \State $(u_0,\dots,u_m) \gets$ nearest node of each point, repeats removed
+    \State $P_0 \gets$ shortest paths between each $u_i$ and $u_{i+1}$, joined
+    \If{the route is a loop}
+      \State $W \gets (u_0, u_{\lfloor m/3 \rfloor}, u_{\lfloor 2m/3 \rfloor}, u_m)$ \Comment{Eq.~\ref{eq:waypoints}}
+    \Else
+      \State $W \gets (u_0, u_m)$
+    \EndIf
+    \ForAll{$e \in E$}
+      \State $c(e) \gets \ell(e)\,(1 + \lambda(w_c C(e) + w_t T(e) + w_q Q(e)))$ \Comment{Eq.~\ref{eq:cost}}
+    \EndFor
+    \State $P^{*} \gets$ empty path
+    \For{$j = 1$ \textbf{to} $|W|-1$}
+      \State $P^{*} \gets P^{*} \oplus \textsc{Dijkstra}(G, c, W_{j-1}, W_j)$ \Comment{Eq.~\ref{eq:stitch}}
+    \EndFor
+    \State \Return $P^{*}, P_0$
+  \end{algorithmic}
+\end{algorithm}
+
+\subsection{Complexity and Running Time}
+\label{sec:method:complexity}
+
+Scoring is done once. With a spatial index, matching $N$ incident points to the $|E|$ edges takes about $O((N+|E|)\log |E|)$ time. For each request, updating the costs takes $O(|E|)$ and each leg is one run of Dijkstra's algorithm with a binary heap, which takes $O((|V|+|E|)\log |V|)$. A route has at most three legs, and five of the six models in our comparison are routed (the sixth is the original route), so a request needs at most 15 Dijkstra runs. Matching a polyline with $n$ points takes $O(n \log |V|)$ for the nearest-node lookups plus one short shortest-path search per pair of matched nodes. In practice, after the graph is loaded, computing all six routes for one request takes about 0.1 seconds on a laptop, and the full benchmark of 182 routes plus the $\lambda$ sweep in Section~\ref{sec:eval} finishes in about 80 seconds.
