@@ -2,4 +2,12 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-% TODO: design, results with numbers, limitations (including complaint reporting bias), future work
+Standard Dijkstra's routing selects the route with the least distance, but does not consider whether streets have different levels of recorded crime, pedestrian crashes, or access to parks and restrooms. To address this, we created a Manhattan pedestrian routing prototype that assigns three penalties to street segments and uses them to find alternate routes through the same waypoints. At $\lambda = 1.5$, Right-of-Way routes averaged 2.06\% more distance than the shortest paths, while having 20.94\% fewer crime records and 21.20\% fewer pedestrian crash records per kilometer in our 182 route corpus. The average composite score increased from 70.35 to 75.72, a gain of 5.37 points under our selected scoring system.
+
+No single routing method performed best across every measure. Happy only had the highest quality of life coverage, crime only had the lowest crime rate, and crash only had the lowest crash rate. Right-of-Way had the highest average composite score among the baselines, balancing the three factors with less average detour than either ablation. The $\lambda$ sweep also showed how the route changes with the user's tolerance for extra distance with lower values staying closer to the shortest path, while higher values produced longer routes with lower measured incident rates in this corpus.
+
+Right-of-Way is designed to help people compare route options and see the tradeoff between distance and the factors considered by the model. Some pedestrians might prioritize speed, while others may care more about recorded crime, crashes, or nearby parks and restrooms. Showing route length and the individual measures alongside a recommendation can help people decide which tradeoffs work for them.
+
+In future work, we could extend the network beyond Manhattan and evaluate a larger, more varied set of routes using a clearer sampling process. We could report differences across individual routes, route lengths, and neighborhoods. The incident and amenity data could be updated, and their location accuracy and reporting limits examined. We could also include other pedestrian conditions when reliable data are available. User studies could help determine whether people understand and find the route tradeoffs useful.
+
+Overall, our Manhattan evaluation shows that multi factor route planning can reduce measured incident exposure with modest average detours under the assumptions we tested. Broader validation with better data and input from pedestrians is needed before drawing conclusions about real world safety.
