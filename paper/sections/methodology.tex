@@ -43,7 +43,7 @@
 
 Figure~\ref{fig:framework} shows the four parts of Right-of-Way. The first two run once, offline: we build the Manhattan street graph (Section~\ref{sec:method:graph}) and give every street three scores from the city data (Section~\ref{sec:method:scoring}). The last two run for each route a user asks about. We match the route to the graph and split loops into legs (Section~\ref{sec:method:matching}), and then route each leg with Dijkstra's algorithm~\cite{dijkstra1959} under a cost that adds a risk penalty to each street's length (Section~\ref{sec:method:routing}). The output is the Right-of-Way route plus five comparison routes, which the Streamlit and Folium app draws on a map next to a score table.
 
-We use the following notation in the rest of this section. $G=(V,E)$ is the directed street graph. For an edge $e \in E$, $\ell(e)$ is its length in meters, and $C(e)$, $T(e)$ and $Q(e)$ are its crime, crash and comfort penalties, each between 0 and 1, where higher is worse. $w_c$, $w_t$ and $w_q$ are the weights of the three penalties, and $\lambda \ge 0$ is the detour tolerance.
+We use the notation from Section~\ref{sec:problem}, summarized in Table~\ref{tab:notation}.
 
 \subsection{Street Graph Construction}
 \label{sec:method:graph}
@@ -69,7 +69,7 @@ The comfort penalty uses distance instead of counts. Let $\delta(e)$ be the dist
   Q(e) = 1 - \exp\!\left(-\frac{\delta(e)}{200\,\text{m}}\right),
   \label{eq:comfort}
 \end{equation}
-so $Q(e)=0$ next to a park, about 0.63 at 200\,m, and close to 1 far from any park or restroom. We compute all three scores with GeoPandas~\cite{jordahl2020geopandas} spatial joins, using a spatial index so each query only checks nearby edges. Scoring all 110,120 edges is a one-time step.
+so $Q(e)=0$ next to a park, about 0.63 at 200\,m, and close to 1 far from any park or restroom. We picked 200\,m because it is about a two to three minute walk, a distance most people would go out of their way for to reach a park or a restroom. The crime and crash weights in Section~\ref{sec:data:prep} are also our own choices: violent crimes count three times as much as theft because they are a bigger threat to someone walking, and a pedestrian death counts five times as much as an injury so that the 49 fatal crashes stand out without taking over the whole crash score. We compute all three scores with GeoPandas~\cite{jordahl2020geopandas} spatial joins, using a spatial index so each query only checks nearby edges. Scoring all 110,120 edges is a one-time step.
 
 \subsection{Route Matching and Loop Splitting}
 \label{sec:method:matching}
@@ -130,6 +130,11 @@ where $\oplus$ joins two paths and drops the repeated node. When two nodes are c
     \State \Return $P^{*}, P_0$
   \end{algorithmic}
 \end{algorithm}
+
+\subsection{Interactive Map App}
+\label{sec:method:app}
+
+To make the trade-offs visible to a user, we built a Streamlit and Folium web app on top of the router. The user pastes an encoded polyline, sets $\lambda$ between 0 and 5 and the three weights, which must add up to 1, and runs the router. The app draws all six routes on an interactive map of Manhattan, each in its own color and on its own layer that can be turned on or off, and shows a table with each route's length, crime and crash exposure per km, park and restroom coverage and detour. The router and the incident points are loaded once and cached, so changing the settings and running again takes well under a second. The app does not pick a route for the user; it shows how much distance each option costs and what it buys.
 
 \subsection{Complexity and Running Time}
 \label{sec:method:complexity}

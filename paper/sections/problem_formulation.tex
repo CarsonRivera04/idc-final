@@ -1,5 +1,68 @@
-% Problem Formulation
+% Problem Formulation (Noah)
 \section{Problem Formulation}
 \label{sec:problem}
 
-% TODO: numbered definitions and the problem statement; reuse the notation in methodology.tex (G, l(e), C(e), T(e), Q(e), w_c, w_t, w_q, lambda)
+We first give the background the rest of the paper builds on, then define the street graph, the scores on its edges and what a route is, and finally state the problem. Table~\ref{tab:notation} lists all symbols, and the same symbols are used in the rest of the paper.
+
+\subsection{Preliminaries}
+
+\textbf{Shortest paths.} A street network is a graph whose nodes are intersections and whose edges are street segments, each with a non-negative cost such as its length. Dijkstra's algorithm~\cite{dijkstra1959} finds the cheapest path from one node to another by always expanding the unvisited node with the smallest known cost. With a binary heap it runs in $O((|V|+|E|)\log |V|)$ time, and it is exact as long as no edge cost is negative. Map apps use the same idea with extra speedups~\cite{bast2016route}.
+
+\textbf{More than one objective.} When a route should be short \emph{and} safe, no single path is usually best at both. One option is to return all Pareto-optimal paths, where no other path is better on every objective~\cite{hansen1980bicriterion,martins1984multicriteria}, but this set can be very large and is hard to show to a user. The other option, which we use, is to add the objectives into one cost with weights. This finds one path that is Pareto-optimal for those weights, and it keeps the problem a normal shortest path problem, so Dijkstra's algorithm still applies.
+
+\textbf{Encoded polylines.} Map apps and fitness trackers share a route as an encoded polyline, a short text string that stores a list of latitude and longitude points with five decimal places. Decoding it gives the GPS points of the route in order.
+
+\subsection{Definitions}
+
+
+\textbf{Definition 1 (Street graph).} The street graph $G=(V,E)$ is a directed multigraph where each node $v \in V$ is an intersection or the end of a path, and each edge $e=(u,v) \in E$ is a walkable street segment from $u$ to $v$ with a geometry in feet and a length $\ell(e)$ in meters. A two-way street is two edges, one in each direction.
+
+\textbf{Definition 2 (Edge penalties).} Each edge $e$ has three penalties between 0 and 1, where higher is worse: a crime penalty $C(e)$, a pedestrian crash penalty $T(e)$ and a comfort penalty $Q(e)$ that grows with the distance to the nearest park or public restroom. Section~\ref{sec:method:scoring} explains how we compute them.
+
+\textbf{Definition 3 (Route and waypoints).} A route is a sequence of points $s=(p_1,\dots,p_n)$ given as latitude and longitude, for example an encoded polyline from a map app or a fitness tracker. Its waypoints $W=(v_0,\dots,v_k)$ are graph nodes the route must visit in order: its start and end for a one-way route, plus two points in between for a loop. A path $P$ is a sequence of edges in $G$ where each edge starts where the previous one ends, and its length is $\ell(P)=\sum_{e \in P} \ell(e)$.
+
+\textbf{Definition 4 (Risk-weighted cost).} Given weights $w_c, w_t, w_q \ge 0$ that add up to 1 and a detour tolerance $\lambda \ge 0$, the cost of an edge is
+\begin{equation}
+  c_\lambda(e) = \ell(e)\big(1 + \lambda\,r(e)\big), \qquad r(e) = w_c C(e) + w_t T(e) + w_q Q(e),
+  \label{eq:problem_cost}
+\end{equation}
+and the cost of a path is $c_\lambda(P)=\sum_{e \in P} c_\lambda(e)$. We call $r(e)$ the weighted penalty of $e$. For example, with $\lambda=1.5$ a 100\,m street with $r(e)=0.8$ costs $100 \times (1+1.5 \times 0.8) = 220$, while a 100\,m street with $r(e)=0.2$ costs 130. The router will therefore take a parallel street up to about 90\,m longer to avoid the first one, and $\lambda$ sets how far it is willing to go.
+
+\textbf{Definition 5 (Exposure and detour).} For a path $P$, its crime exposure is the number of crime complaints within 150\,ft of any edge of $P$ divided by $\ell(P)$ in kilometers, and its crash exposure is defined the same way with pedestrian crashes. Its detour is $100\,(\ell(P)/\ell(P_0^{*}) - 1)$ percent, where $P_0^{*}$ is the shortest path through the same waypoints.
+
+\vspace{4pt}
+\noindent\fbox{\parbox{\dimexpr\columnwidth-2\fboxsep-2\fboxrule\relax}{
+\textbf{Problem (Risk-weighted walking route).} \emph{Given} the street graph $G$ with penalties $C$, $T$ and $Q$, a route $s$ that a user wants to walk, weights $w_c, w_t, w_q$ and a detour tolerance $\lambda$, \emph{find} the waypoints $W$ of $s$ and the path
+\[
+  P^{*} = \operatorname*{arg\,min}_{P \text{ visits } W \text{ in order}} \; c_\lambda(P),
+\]
+\emph{such that} $P^{*}$ has lower crime and crash exposure than the shortest path through $W$, while its detour stays small and grows with $\lambda$.}}
+\vspace{4pt}
+
+\textbf{Assumptions.} We make three simplifying assumptions. First, the penalties are static: they summarize 2024 and 2025 and do not change with the time of day or the season. Second, a pedestrian can use every walkable edge in both directions, so we ignore closures and one-way paths. Third, risk grows with the distance walked on a street, which is why the penalty multiplies the edge length in Equation~\ref{eq:problem_cost} instead of being added once per street. Section~\ref{sec:eval} discusses what these assumptions leave out.
+
+With $\lambda=0$ the problem is the ordinary shortest path problem. Because every edge cost is positive, the cheapest path through $W$ is the cheapest path of each leg joined together, which Section~\ref{sec:method:routing} uses.
+
+\begin{table}[t]
+  \caption{Notation used in this paper.}
+  \label{tab:notation}
+  \small
+  \begin{tabular}{ll}
+    \toprule
+    Symbol & Meaning \\
+    \midrule
+    $G=(V,E)$ & Directed street graph of Manhattan \\
+    $\ell(e)$ & Length of edge $e$ in meters \\
+    $C(e), T(e), Q(e)$ & Crime, crash and comfort penalties of $e$, in $[0,1]$ \\
+    $w_c, w_t, w_q$ & Weights of the three penalties (sum to 1) \\
+    $r(e)$ & Weighted penalty $w_c C(e) + w_t T(e) + w_q Q(e)$ \\
+    $\lambda$ & Detour tolerance ($\lambda=0$ is the shortest path) \\
+    $c_\lambda(e)$ & Risk-weighted cost of edge $e$ \\
+    $s=(p_1,\dots,p_n)$ & A route as a list of GPS points \\
+    $W=(v_0,\dots,v_k)$ & Waypoints the route visits in order \\
+    $P, P^{*}, P_0^{*}$ & A path, the Right-of-Way path, the shortest path \\
+    $B(e)$ & Area within 150\,ft of edge $e$ \\
+    $\delta(e)$ & Distance from $e$ to the nearest park or restroom \\
+    \bottomrule
+  \end{tabular}
+\end{table}

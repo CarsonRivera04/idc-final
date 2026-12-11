@@ -148,3 +148,15 @@ The corpus contains 185 Manhattan walking routes (3 are skipped for having point
 | QoL coverage % | Share of route length on edges within 200 m of a park or restroom (`Q_score <= 1 - 1/e`). |
 | Composite score | `100 * (1 - length-weighted average of 0.40 C + 0.35 T + 0.25 Q)`; 100 means no penalties. |
 | Detour % | Extra length compared with the shortest path through the same waypoints. |
+
+## Build the Final Report
+The report uses the ACM sigconf template. Compile `paper/main.tex` with pdflatex + bibtex (or upload the `paper/` folder to Overleaf). Each section is in `paper/sections/`.
+
+Tables and figures, run from the repo root (needs the data from Recreate the Data):
+```bash
+python src/evaluation/benchmark.py                 # main results table, ablation and lambda sweep
+python paper/make_figures.py                       # data figures 1 to 3 (density, hotspot map, route lengths)
+python paper/make_case_study.py                    # case study figure
+python paper/weight_sweep.py default,equal,crime_heavy,crash_heavy,comfort_heavy   # weight sensitivity table
+python paper/buffer_sweep.py 75,150,300            # buffer size sensitivity table
+```
