@@ -2,7 +2,7 @@
 \section{Evaluation}
 \label{sec:eval}
 
-Our evaluation aims to answer whether Right-of-Way can improve the measured safety and enjoyability characteristics of a route while limiting additional distance. The network routing evaluation setup scores Manhattan's street edges to find minimum cost paths through specific route waypoints. Our evaluation compares Right-of-Way against the shortest path (standard Dijkstra's), real polyline routes (representing someone's recorded Strava activity), and then the three isolated factors of traffic safety, crime, and enjoyability. We define a successful route as a measured tradeoff of improvement over the three factors rather than a universally safe and enjoyable route. At $\lambda = 1.5$, our router's mean detour is 2.06\% with mean crime and crash rates 20.94\% and 21.20\% lower than the shortest paths, respectively.
+Our evaluation aims to answer whether Right-of-Way can improve the measured safety and enjoyability characteristics of a route while limiting additional distance. The network routing evaluation setup scores Manhattan's street edges to find minimum cost paths through specific route waypoints. Our evaluation compares Right-of-Way against the shortest path (standard Dijkstra's), real polyline routes (representing someone's recorded Strava activity), and then the three isolated factors of traffic safety, crime, and enjoyability. We define a successful route as a measured tradeoff of improvement over the three factors rather than a universally safe and enjoyable route. At $\lambda = 1.5$, our router's mean detour is 2.06\% with mean crime and crash rates 20.94\% and 21.20\% lower than the shortest paths, respectively. We organize the evaluation around five research questions: \textbf{RQ1}, how Right-of-Way compares with the baselines overall (Table~\ref{tab:main}); \textbf{RQ2}, what each penalty layer contributes (the ablations); \textbf{RQ3}, how sensitive the results are to $\lambda$, the weights and the buffer size; \textbf{RQ4}, how fast the system is; and \textbf{RQ5}, how it behaves on single routes (per-route results and case study).
 
 Our corpus used for evaluation consists of 185 Manhattan walking routes (140 one way and 45 loops). Routes were fetched from Google Routes API with common origin destination pairs in Manhattan and stored as encoded polylines to simulate recorded Strava activities. Of the 185 routes, three were excluded since their points fell outside of our loaded OpenStreetMap Manhattan street network. We also required that each decoded route point be within 500 feet of a graph node. Routes which were kept were snapped to graph nodes for evaluation so we could calculate their edge weights. To handle the loops, we added intermediate waypoints to prevent our evaluation from viewing routes as having no distance between their origin and destination. The main limitation in our corpus is that our selected origin destination pairs don't necessarily represent the actual pedestrian trips taken in Manhattan.
 
@@ -12,7 +12,29 @@ Our first baseline was the original snapped route created through Google Routes 
 
 The main records we examined were crime/km and crashes/km which were calculated by adding any record within 150 feet of any route edge, divided by route length in kilometers. Quality of life coverage is calculated as the percentage of route length on edges within 200 meters of a park or restroom. The composite score for each route is calculated as one minus the length weighted means of $0.40 C + 0.35 T + 0.25 Q$ with higher values meaning lower modeled penalties under those weights. Detour is the amount of extra route length for each baseline compared to the shortest route through those same waypoints. For the summary metrics, each route contributes equally to the reported means.
 
-At $\lambda = 1.5$, Right-of-Way averages 1.49 km, 184.64 crime records/km, 10.03 pedestrian crash records/km, 84.74\% Quality of Life coverage, 75.72 composite score, and 2.06\% detour across 182 routes. Shortest paths averaged 1.46 km, 233.55 crime/km, 12.73 crashes/km, 83.61\% Quality of Life coverage, 70.35 composite score, and no detour since they are the shortest possible routes. Compared to shortest paths, crime rate is about 20.94\% lower, crash rate 21.20\% lower, Quality of life coverage is 1.13 points higher, and the composite score is 5.37 points higher. A small detour in route length coincides with significantly lower observed crime and crash incident exposures, higher composite scores, and slightly higher coverage of bathrooms and parks.
+\textbf{Implementation details.} Right-of-Way is written in Python with OSMnx~\cite{boeing2017osmnx}, NetworkX~\cite{hagberg2008networkx} and GeoPandas~\cite{jordahl2020geopandas}. We ran all experiments in a Linux virtual machine with 4 cores of an AMD Ryzen 7 8845HS laptop and Python 3.10. Every step is deterministic: the scores, the matching and Dijkstra's algorithm give the same result on every run, so each number below comes from one run and has no standard deviation. All methods use the same scored graph, the same matched waypoints and the same metrics, and the only thing that changes between them is the edge cost. The repository has one command for each table and figure.
+
+Table~\ref{tab:main} gives the main results. At $\lambda = 1.5$, Right-of-Way averages 1.49 km, 184.64 crime records/km, 10.03 pedestrian crash records/km, 84.74\% Quality of Life coverage, 75.72 composite score, and 2.06\% detour across 182 routes. Shortest paths averaged 1.46 km, 233.55 crime/km, 12.73 crashes/km, 83.61\% Quality of Life coverage, 70.35 composite score, and no detour since they are the shortest possible routes. Compared to shortest paths, crime rate is about 20.94\% lower, crash rate 21.20\% lower, Quality of life coverage is 1.13 points higher, and the composite score is 5.37 points higher. A small detour in route length coincides with significantly lower observed crime and crash incident exposures, higher composite scores, and slightly higher coverage of bathrooms and parks.
+
+\begin{table*}[t]
+  \caption{Main results on 182 Manhattan walking routes at $\lambda=1.5$, averaged over routes. $\downarrow$ lower is better, $\uparrow$ higher is better. Best in bold, second best underlined. The last row is the change of Right-of-Way compared with the shortest path.}
+  \label{tab:main}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Method & Length (km) & Crime / km $\downarrow$ & Crashes / km $\downarrow$ & Near park or restroom (\%) $\uparrow$ & Composite $\uparrow$ & Detour (\%) $\downarrow$ \\
+    \midrule
+    Original route (Google) & 1.89 & 219.40 & 12.52 & \underline{86.35} & 70.24 & 25.18 \\
+    Shortest path & 1.46 & 233.55 & 12.73 & 83.61 & 70.35 & \textbf{0.00} \\
+    Happy-only & 1.49 & 224.23 & 12.48 & \textbf{87.55} & 72.11 & 2.13 \\
+    Crime-only (ablation) & 1.51 & \textbf{166.54} & 10.48 & 82.52 & \underline{75.42} & 3.53 \\
+    Crash-only (ablation) & 1.50 & 194.59 & \textbf{9.03} & 83.35 & 75.14 & 3.05 \\
+    Right-of-Way (ours) & 1.49 & \underline{184.64} & \underline{10.03} & 84.74 & \textbf{75.72} & \underline{2.06} \\
+    \midrule
+    Ours vs.\ shortest path & +2.1\% & $-$20.9\% & $-$21.2\% & +1.13 pts & +5.37 pts & +2.06 pts \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
 
 \begin{figure}[t]
   \centering
@@ -25,7 +47,7 @@ Our baseline from Google Routes API had 1.89 km mean length, 219.40 crime/km, 12
 
 The crime only ablation averaged 1.51 km, 166.54 crime/km, 10.48 crashes/km, 82.52\% quality of life coverage, 75.42 composite score, and 3.53\% detour. The crash only ablation averaged 1.50 km, 194.59 crime/km, 9.03 crashes/km, 83.35\% quality of life coverage, 75.14 composite score, and 3.05\% detour. Compared with Right-of-Way, the crime only ablation has fewer crime records per km, but more crashes per km, lower quality of life coverage, a slightly lower composite, and a larger detour. The crash-only ablation has fewer crash records per km, but more crime per km, lower quality of life coverage, a slightly lower composite, and a larger detour. These ablations show that by optimizing for a specific feature, we can improve that attribute's measurement significantly.
 
-In our evaluation, we sweep the $\lambda$ values at 0, 0.5, 1, 1.5, 2, 3, and 5 compared against the shortest paths. At $\lambda = 0$, the model is equivalent to the shortest baseline since there is no tolerance for detours and no measured crime/crash reduction or composite gain. At $\lambda = 0.5$, a 0.39\% detour accompanies 13.00\% less crime/km, 13.78\% fewer crashes/km, and 3.34 increase in composite points. At $\lambda = 1.5$, the respective values are 2.06\%, 20.94\%, 21.20\%, and 5.37. At $\lambda = 5$, a mean detour of 7.26\% has 29.85\% less crime/km, 30.82\% fewer crashes/km, and an 8.02-point composite gain. A larger $\lambda$ generally will have longer paths in exchange for a lower measured incident exposure and higher composite scores.
+In our evaluation, we sweep the $\lambda$ values at 0, 0.5, 1, 1.5, 2, 3, and 5 compared against the shortest paths. At $\lambda = 0$, the model is equivalent to the shortest baseline since there is no tolerance for detours and no measured crime/crash reduction or composite gain. At $\lambda = 0.5$, a 0.39\% detour accompanies 13.00\% less crime/km, 13.78\% fewer crashes/km, and 3.34 increase in composite points. At $\lambda = 1.5$, the respective values are 2.06\%, 20.94\%, 21.20\%, and 5.37. At $\lambda = 5$, a mean detour of 7.26\% has 29.85\% less crime/km, 30.82\% fewer crashes/km, and an 8.02-point composite gain. A larger $\lambda$ generally will have longer paths in exchange for a lower measured incident exposure and higher composite scores. The curve has clearly diminishing returns. Going from $\lambda=0$ to 0.5 buys about 13\% less exposure for 0.39\% more distance, or roughly 33 points of reduction per percent of detour. Going from 0.5 to 1.5 adds about 8 more points for 1.67\% more distance, and going from 1.5 to 5 adds about 9 points for 5.2\% more distance, under 2 points per percent. The cheapest gains come from short swaps onto a parallel street, which are found first, while larger $\lambda$ values start accepting longer detours around whole blocks. We picked $\lambda=1.5$ as the default because it sits just before the curve flattens, keeping the mean detour near 2\%, which is about 30 meters on a typical 1.5\,km walk. We chose it by looking at this curve and did not tune it per route.
 
 \begin{figure}[t]
   \centering
@@ -34,9 +56,7 @@ In our evaluation, we sweep the $\lambda$ values at 0, 0.5, 1, 1.5, 2, 3, and 5 
   \label{fig:lambda-sensitivity}
 \end{figure}
 
-Our street level exploratory exploratory data analysis explains why Right-of-way combines several factors instead of optimizing for crime and crashes alone.
-
-Crime and crash scores were moderately correlated across Manhattan streets (Pearson $r = 0.466$), while each had only a weak correlation with the quality-of-life score. The overlap between crime and crash hotspots was also partial: 36.0\% of streets in the top 10\% for crime were also in the top 10\% for crashes. This means that focusing on one incident type may not identify streets with high scores for the other. We also found that 17.51\% of the length of the original routes fell on streets in the top 10\% for crash scores, compared with 8.81\% of Manhattan's street network. This is a descriptive comparison of our route corpus and the network; it does not show that Strava users face greater crash risk. Together, these findings provide context for considering multiple factors when choosing a route.
+Our street level exploratory data analysis explains why Right-of-Way combines several factors instead of optimizing for crime and crashes alone. Crime and crash scores were moderately correlated across Manhattan streets (Pearson $r = 0.466$), while each had only a weak correlation with the quality-of-life score. The overlap between crime and crash hotspots was also partial: 36.0\% of streets in the top 10\% for crime were also in the top 10\% for crashes. This means that focusing on one incident type may not identify streets with high scores for the other. We also found that 17.51\% of the length of the original routes fell on streets in the top 10\% for crash scores, compared with 8.81\% of Manhattan's street network. This is a descriptive comparison of our route corpus and the network; it does not show that Strava users face greater crash risk. Together, these findings provide context for considering multiple factors when choosing a route.
 
 \begin{figure}[t]
   \centering
@@ -45,13 +65,78 @@ Crime and crash scores were moderately correlated across Manhattan streets (Pear
   \label{fig:score-correlation}
 \end{figure}
 
-Our street level exploratory data analysis helps explain why Right-of-way combines several factors instead of optimizing for crime or crashes alone. Crime and crash scores were moderately correlated across Manhattan streets $r = 0.466$, while each had only a weak correlation with the quality of life score. There was also only a partial overlap between crime and crash hotspots where 36.0\% of the streets in the top 10\% for crime were also in the top 10\% for crashes. This lack of overlap shows that we need to focus on both incident types to identify unsafe street segments. We also found that 17.51\% of the length of original routes were on streets in the top 10\% for crash scores.
-
 \begin{figure}[t]
   \centering
   \includegraphics[width=\columnwidth]{figures/strava_crash_exposure.png}
   \caption{Share of original route length and Manhattan network length on streets in the top decile for crash scores.}
   \label{fig:route-crash-exposure}
 \end{figure}
+
+\textbf{Weight sensitivity.} The three weights are the other setting a user can change, so we also reran Right-of-Way at $\lambda=1.5$ with four other weight settings (Table~\ref{tab:weights}). The default weights reproduce the main results exactly. Moving weight onto one layer improves that layer, as expected: crime-heavy weights give the largest crime reduction (23.7\%) and crash-heavy weights the largest crash reduction (25.7\%). Comfort-heavy weights raise park and restroom coverage to 87.0\% and give the smallest detour, but they keep only about half of the safety gain, because the comfort score is almost unrelated to the other two (Section~\ref{sec:data:analysis}). The default weights have the best composite score, which is partly expected since the composite score uses those same weights, but they also stay within about 3 points of the best setting on both crime and crash reduction. We chose the default by hand and did not tune it on these routes.
+
+\begin{table}[t]
+  \caption{Weight sensitivity at $\lambda=1.5$ on 182 routes. Crime and crash are the reduction in exposure per km compared with the shortest path ($\uparrow$); park is the share of length near a park or restroom (83.6\% for the shortest path). Weights $(w_c,w_t,w_q)$: default (0.40, 0.35, 0.25), equal (1/3 each), and 0.6 on one layer with 0.2 on the others for the last three rows. The composite score always uses the default weights. Best in bold.}
+  \label{tab:weights}
+  \small
+  \begin{tabular}{lrrrrr}
+    \toprule
+    Weights & Crime $\uparrow$ & Crash $\uparrow$ & Park $\uparrow$ & Comp. $\uparrow$ & Detour $\downarrow$ \\
+    \midrule
+    Default & 20.9\% & 21.2\% & 84.7\% & \textbf{75.72} & 2.06\% \\
+    Equal & 17.4\% & 19.7\% & 85.6\% & 75.31 & 1.67\% \\
+    Crime-heavy & \textbf{23.7\%} & 18.5\% & 84.1\% & 75.61 & 2.17\% \\
+    Crash-heavy & 16.6\% & \textbf{25.7\%} & 85.0\% & 75.55 & 2.31\% \\
+    Comfort-heavy & 12.2\% & 12.1\% & \textbf{87.0\%} & 74.10 & \textbf{1.30\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Buffer size sensitivity.} The 150\,ft buffer used to count incidents near each street is our other main design choice. We rescored crime and crashes with a 75\,ft and a 300\,ft buffer, kept everything else the same, and reran Right-of-Way at $\lambda=1.5$ (Table~\ref{tab:buffer}). Both changes make the result worse. With 75\,ft, many more streets have no incident nearby, so the scores are noisier and the crime reduction falls to 16.1\%. With 300\,ft, each score is spread over two or more blocks, so the router cannot tell a busy avenue from the quiet street next to it, and the crash reduction falls to 13.4\%. One caveat is that our exposure metric also counts incidents within 150\,ft, which favors scoring at the same distance; even so, the large drop at 300\,ft suggests the street-level detail matters.
+
+\begin{table}[t]
+  \caption{Buffer size sensitivity at $\lambda=1.5$ on 182 routes: reduction in crime and crash exposure per km compared with the shortest path, and mean detour. Exposure is always measured within 150\,ft.}
+  \label{tab:buffer}
+  \small
+  \begin{tabular}{lrrr}
+    \toprule
+    Buffer & Crime reduction $\uparrow$ & Crash reduction $\uparrow$ & Detour $\downarrow$ \\
+    \midrule
+    75\,ft & 16.1\% & 16.6\% & 1.87\% \\
+    150\,ft (default) & \textbf{20.9\%} & \textbf{21.2\%} & 2.06\% \\
+    300\,ft & 17.2\% & 13.4\% & \textbf{1.71\%} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\textbf{Per-route results.} Averages can hide what happens to single routes, so Table~\ref{tab:perroute} splits the results by route type. Right-of-Way improves the composite score on 147 of the 182 routes. Crime per km goes down on 128 routes and up on 19, and crashes per km go down on 138 routes and up on 9; on the routes where one goes up, the router traded it for a larger drop in another penalty. The other 35 routes, 24 of which are shorter than 1\,km, get exactly the shortest path, because no nearby street is safe enough to be worth the extra distance at $\lambda=1.5$. The median detour is only 0.57\%, but the mean is 2.06\% because a few routes take long detours: 25 routes go more than 5\% longer and the longest detour is 30.1\%. Loops and one-way walks get almost the same reduction in crime and crash exposure (about 21\%), and loops have a smaller mean detour (1.50\% against 2.24\%), which suggests the three-leg split keeps loops close to their original shape.
+
+\begin{table}[t]
+  \caption{Right-of-Way compared with the shortest path by route type at $\lambda=1.5$. Detour is in percent; crime and crash are the change in exposure per km; ``Same'' counts routes where Right-of-Way returns the shortest path.}
+  \label{tab:perroute}
+  \small
+  \begin{tabular}{lrrrrrr}
+    \toprule
+    Routes & $n$ & \multicolumn{2}{c}{Detour (\%)} & Crime & Crash & Same \\
+     & & mean & median & /km & /km & \\
+    \midrule
+    One-way & 138 & 2.24 & 0.48 & $-$20.9\% & $-$21.2\% & 31 \\
+    Loops & 44 & 1.50 & 0.79 & $-$21.3\% & $-$21.2\% & 4 \\
+    All & 182 & 2.06 & 0.57 & $-$20.9\% & $-$21.2\% & 35 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/case_study.pdf}
+  \caption{Two routes from the test set at $\lambda=1.5$. (a) A success: Right-of-Way (orange) moves one block north of the shortest path (red) and cuts crime exposure from 244 to 99 per km and crashes from 17.9 to 7.0 per km for 2.2\% more distance. (b) A failure: on Broadway the shortest path is already low risk and next to parks, so Right-of-Way returns the same path. Purple streets have a weighted penalty above 0.55.}
+  \label{fig:case}
+\end{figure}
+
+\textbf{Case study.} Figure~\ref{fig:case} shows one route where Right-of-Way helps and one where it does nothing. In panel (a), a walk from the Port Authority Bus Terminal to Hudson Yards, the shortest path runs along streets with many complaints and crashes. Right-of-Way moves about one block north and lowers crime exposure from 244 to 99 per km and crash exposure from 17.9 to 7.0 per km, while the route only gets 2.2\% longer. Google's original route for the same trip is 51\% longer than the shortest path and has more crime per km than either. Panel (b), a walk down Broadway from 125th Street to 96th Street, is a failure case for our method in the sense that nothing changes: the shortest path already has a composite score of 78.9 and is within 200\,m of a park for its whole length, so every detour costs more under Equation~\ref{eq:cost} than it saves. This is the expected behavior, but it means Right-of-Way cannot help a user whose shortest route is already one of the better streets nearby.
+
+\textbf{Efficiency.} Scoring all 110,120 edges is a one-time step that takes 6.9 seconds, and loading the scored graph when the router starts takes about 4 seconds. After that, computing all six routes for one request takes about 0.1 seconds, and the full benchmark of 182 routes plus the $\lambda$ sweep takes about 80 seconds. The router process uses about 570\,MB of memory, most of it for the NetworkX graph. All baselines run on the same router, so they have the same cost per route; Right-of-Way only adds one pass over the edges to update the costs, which is $O(|E|)$.
+
+\textbf{Discussion.} Two lessons came from building the system rather than from the final numbers. First, checking our own outputs against an outside source caught a real bug: when we compared our route lengths with Google's distances, ours were about 3.3 times too short, because OSMnx stores edge lengths in meters while our first version of the metrics treated them as feet. Every per-km rate in an earlier draft of our results was wrong by that factor, while detour and composite score, which are ratios, were not. Second, real routes do not always match the clean definition of a loop. Eight of our 45 loops ended 500 to 1,215\,ft from where they started because Google used a different entrance of the same place, so a distance test alone would have routed them as short one-way trips and made the original route's detour look far larger than it is. Both problems were only visible because we looked at individual routes and not just averages.
 
 Our evaluation has several limitations. First, the data for our mapped street network, crime and pedestrian traffic incidents, and park/restroom availability depend on events being correctly recorded and accurately located. Thus, there could be other incidents in certain segments that simply were not recorded into the datasets we used. Additionally, we use a 150 foot buffer to associate nearby traffic and crime incidents with a pedestrian route, but this does not prove that this occurred on the actual segment we route. Our corpus of 182 routes is also not a representative sample of Manhattan trips. Instead, it is a corpus derived from popular locations in Manhattan and assumes equal risk for all travelers who were to take that route. In practice, someone who understands the traffic and crime patterns of their own neighborhood likely has a lower risk than a tourist walking a street for the first time. Since our models use the same graph and snapped waypoints, errors in the map or snapping may affect their routes. In general, our findings mainly show measured tradeoffs for this specific dataset and model and do not guarantee safer outcomes or how to reduce harm for pedestrians on routes.

@@ -1,5 +1,17 @@
-% Related Work
+% Related Work (Noah)
 \section{Related Work}
 \label{sec:related}
 
-% TODO: two or three groups of prior work, each ending with its gap
+\subsection{Safety-Aware Routing}
+
+Several systems use crime reports to find safer walking routes. Galbrun et al.~\cite{galbrun2016safe} build a risk model of the street network from crime data in Chicago and Philadelphia and treat safe navigation as a biobjective shortest path problem, returning a small set of paths that trade distance for safety. SafeRoute~\cite{levy2020saferoute} trains a deep reinforcement learning agent that picks streets far from recent crimes in Boston, New York and San Francisco. Mata et al.~\cite{mata2016safe} combine official crime reports with crime-related posts from social media to suggest safe routes in Mexico City. These systems show that public crime data can move a route to safer streets. However, each one models a single kind of risk, crime, and none of them looks at traffic danger, even though street design and traffic have a strong effect on pedestrian safety~\cite{ewing2009built}. A learned policy like SafeRoute also needs training for each city and is hard to adjust when a user wants a shorter or a safer route.
+
+\subsection{Pleasant and Customized Pedestrian Routing}
+
+A second line of work looks at how nice a walk is. Quercia et al.~\cite{quercia2014shortest} use crowdsourced ratings of street photos to recommend beautiful, quiet and happy routes in London and Boston, and find they are only a little longer than the shortest routes. Novack et al.~\cite{novack2018pleasant} build pleasant routes from OpenStreetMap data, scoring streets for greenness, social places and quietness and letting users set the weight of each factor in the routing cost. Our comfort score, based on distance to parks and restrooms, is close to this idea, and like Novack et al.\ we let the user set the weights. These systems, however, do not use crime or crash data, so a pleasant route can still be a dangerous one.
+
+\subsection{Multi-Criteria Routing and Urban Data}
+
+Finding paths that balance more than one objective is a classic problem. Hansen~\cite{hansen1980bicriterion} and Martins~\cite{martins1984multicriteria} study shortest paths with two or more criteria, where the full set of Pareto-optimal paths can be very large, and Bast et al.~\cite{bast2016route} survey the speedup techniques that make routing on city and country networks fast. A weighted sum of criteria, which we use, gives up some Pareto paths but keeps the problem a standard shortest path that Dijkstra's algorithm~\cite{dijkstra1959} solves exactly. On the data side, research on crime places shows that crime is concentrated on a small share of street segments~\cite{sherman1989hotspots,weisburd2015law}, which supports scoring crime at the street level, and that recorded crime reflects how incidents are reported and policed~\cite{lum2016predict}. Map matching methods based on hidden Markov models~\cite{newson2009hmm,lou2009mapmatching} match noisy and sparse GPS traces to roads, and crowdsourced activity data such as Strava has been used to map where people ride~\cite{jestico2016strava}. Our routes are dense and come from a router, so we use a simpler nearest-node matching, but we add loop handling that these methods do not need for one-way trips.
+
+\textbf{Gap.} None of these systems combine several measured street risks (crime, pedestrian crashes and comfort) in one routing cost with a detour setting the user controls, and none evaluate on loops alongside one-way walks. Right-of-Way fills this gap with a simple, explainable cost on top of open city data.
